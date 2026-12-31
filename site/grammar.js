@@ -100,7 +100,7 @@ function suffixTable(id){
 const termRows=(termData+'\n'+termPlus).split('\n').map(x=>x.split('|')),termMap=Object.fromEntries(termRows.map(r=>[r[1],r]));
 const normTerm=x=>fold(x).replace(/[.:·_‐‑–—]/g,'').replace(/(.+)lakara$/,'$1');
 function termHit(q){
- const v=normTerm(q);if(!v)return;
+ const v=normTerm(Roman.hk(q)||q);if(!v)return;
  return termRows.find(([,id,d,i])=>normTerm(d)===v||normTerm(i)===v||normTerm(q.replace(/लकारः?$/,''))===normTerm(d)||({vidhiling:'vidhi',ling:'lin',lang:'lan',lung:'lun',lring:'lrn',ashirling:'ben',asirling:'ben',vidhilin:'vidhi',ashirlin:'ben',asirlin:'ben',lan:'lan',lin:'lin',lrn:'lrn',satṛ:'satr',parasmaipadam:'para',atmanepadam:'atma'})[v]===id)
 }
 function tagsFor(b,k,w=''){
@@ -136,18 +136,18 @@ function tagLinks(b,k,w){
 }
 function termCard(t){
  const [s,k,d,i,cn,en,su,w,ex]=t;
- return `<article class="termcard"><div class="between"><h3><span class="lex">${E(i)}</span><span class="dev">${E(d)}</span></h3>${ext('https://ashtadhyayi.com/sutraani/'+su.replaceAll('.','/'),'Aṣṭ. '+su)}</div><div class="termtitle">${E(cn)}<span>${E(en)}</span></div><p>${E(ex)}</p>${['tin','sup'].includes(k)?suffixTable(k):''}<div class="tags"><small>例</small>${jump(w,w,'sa')}${k==='let'?ext('https://sanskritdictionary.com/panini/3-4-7','3.4.7 注例'):''}${k.startsWith('cl')?localLink('verbs',{l:'sa',scope:k.slice(2)},'瀏覽第 '+k.slice(2)+' 類'):''}</div></article>`
+ return `<article class="termcard"><div class="between"><h3><span class="lex">${E(i)}</span><span class="dev">${E(d)}</span></h3>${ext('https://ashtadhyayi.com/sutraani/'+su.replaceAll('.','/'),'Aṣṭ. '+su)}</div><div class="termtitle"><span class="term-cn">${E(cn)}</span><span>${E(en)}</span></div><p>${E(ex)}</p>${['tin','sup'].includes(k)?suffixTable(k):''}<div class="tags"><small>例</small>${jump(w,w,'sa')}${k==='let'?ext('https://sanskritdictionary.com/panini/3-4-7','3.4.7 注例'):''}${k.startsWith('cl')?localLink('verbs',{l:'sa',scope:k.slice(2)},'瀏覽第 '+k.slice(2)+' 類'):''}</div></article>`
 }
 function termPage(s){
  const q=s.get('q')||'',cat=s.get('cat')||'',pin=termHit(q);
- let list=termRows.filter(x=>!cat||x[0]===cat).filter(x=>!q||(pin?x===pin:x.slice(2).some(z=>normTerm(z).includes(normTerm(q)))||(['tin','sup'].includes(x[1])&&(x[1]==='tin'?tinRows:supRows).flat().some(y=>normTerm(y)===normTerm(q)))));
+ let list=termRows.filter(x=>!cat||x[0]===cat).filter(x=>!q||(pin?x===pin:x.slice(2).some(z=>normTerm(z).includes(normTerm(q))||normTerm(z).includes(normTerm(Roman.hk(q)||q)))||(['tin','sup'].includes(x[1])&&(x[1]==='tin'?tinRows:supRows).flat().some(y=>normTerm(y)===normTerm(q)))));
  const specimen=`<div class="scroller"><table class="trio-table"><caption>同一個 √pat 主動第三人稱單數：先看母音與詞尾，再對照傳統名稱</caption><thead><tr><th>傳統標記</th><th>現代對應</th><th>詞形（IAST / 天城文）</th><th>說明</th></tr></thead><tbody>${[
   ['lat','patati','पतति','陳述（現在直說）'],
   ['lot','patatu','पततु','請求、命令'],
   ['let','patāti','पताति','吠陀虛擬（注意長音 ā，見 RV 7.25.1c）']
- ].map(([k,w,d,note])=>`<tr><td><button type="button" class="tipterm" data-def="${k}">${E(termMap[k][3])}</button> <span class="dev">${E(termMap[k][2])}</span></td><td>${E(termMap[k][4])} <small>${E(termMap[k][5])}</small></td><td><span class="trio-form">${jump(w,w,'sa')}<span class="dev">${d}</span></span></td><td class="fine">${E(note)}</td></tr>`).join('')}</tbody></table></div>`;
+ ].map(([k,w,d,note])=>`<tr><td><button type="button" class="tipterm" data-def="${k}">${E(termMap[k][3])}</button> <span class="dev">${E(termMap[k][2])}</span></td><td>${E(termMap[k][4])} <small class="lang-en">${E(termMap[k][5])}</small></td><td><span class="trio-form">${jump(w,w,'sa')}<span class="dev">${d}</span></span></td><td class="fine">${E(note)}</td></tr>`).join('')}</tbody></table></div>`;
  $('#view').innerHTML=heading('梵語文法術語','將現代比較語法與 Pāṇini 傳統術語對照。經號指向相關規則，實際推導另須配合多條經文。')+specimen+
- `<form class="shelfForm" id="termForm"><input type="search" name="q" value="${E(q)}" placeholder="lat、let、lot、第三人稱、optative、लट्、tip" aria-label="查術語"><select name="cat" aria-label="術語分類">${opt('','全部分類')+Object.entries(gramSections).map(([v,x])=>opt(v,x,cat===v)).join('')}</select><button class="primary" type="submit">查術語</button>${localLink('terms',{},'全部 '+termRows.length+' 項')}</form>
+ `<form class="shelfForm" id="termForm"><input autocapitalize="none" autocorrect="off" spellcheck="false" type="search" name="q" value="${E(q)}" placeholder="lat、let、lot、第三人稱、optative、लट्、tip" aria-label="查術語"><select name="cat" aria-label="術語分類">${opt('','全部分類')+Object.entries(gramSections).map(([v,x])=>opt(v,x,cat===v)).join('')}</select><button class="primary" type="submit">查術語</button>${localLink('terms',{},'全部 '+termRows.length+' 項')}</form>
  <p class="fine">延伸對照：${ext('https://learnsanskrit.org/vyakarana/tinanta/lakara/','lakāra')}　·　${ext('https://learnsanskrit.org/vyakarana/tinanta/tin/','tiṅ')}　·　${ext('https://learnsanskrit.org/vyakarana/subanta-1/vibhakti/','vibhakti')}</p>`+
  (list.length?Object.entries(gramSections).map(([g,title])=>{let a=list.filter(x=>x[0]===g);return a.length?`<section class="termlist"><h2>${title}</h2><div>${a.map(termCard).join('')}</div></section>`:''}).join(''):'<section class="empty-recovery"><p>沒有符合「'+E(q)+'」的術語。可改用 IAST 或切換到全部分類。</p><div class="tags">'+localLink('terms',{},'檢視全部 '+termRows.length+' 項','mini')+'</div></section>')
 }

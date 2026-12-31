@@ -62,6 +62,13 @@ def snippet(s,terms):
  if not m:return [s[:132],'','']
  pos=m.start();end=m.end()
  return [('…' if pos>47 else '')+s[max(0,pos-47):pos],s[pos:end],s[end:end+74]+('…' if end+74<len(s) else '')]
+def keyboard_keys(a,lang,key):
+ # Client proposes normalized alternatives. Always bind them as SQL data.
+ keys=[fold(k) for k in a.get('keys_'+lang,'').split('|')[:24] if 0<len(k)<=80]
+ return list(dict.fromkeys(k for k in keys if k)) or [key]
+def prefix_match(keys):
+ return '('+' or '.join('(k>=? and k<?)' for k in keys)+')',[v for k in keys for v in (k,k+'\U0010ffff')]
+def placeholders(keys):return '('+','.join('?' for _ in keys)+')'
 def browse(study,a):
  query=a.get('q','').strip();src=a.get('book','all');mode=a.get('mode','head')
  if src not in ['all']+available(study):raise ValueError('book')
@@ -70,7 +77,7 @@ def browse(study,a):
   if src not in ('all',k) or a.get('lang','auto') not in ('auto',BOOKS[k]):continue
   lang=BOOKS[k];q=fromdev(query) if lang=='sa' else query
   with connect(bookpath(k)) as db:
-   cond,args='1',[];order='id';join='';terms=[]
+   cond,args='1',[];order='id';join='';terms=[];orderargs=[]
    if mode in ['text','meaning','cite'] and query:
     terms=pieces(q)
     if not terms:continue
@@ -80,8 +87,19 @@ def browse(study,a):
    elif mode=='parent':
     cond='parent=?';args=[int(q)]
    elif q:
-    key=fold(q);cond='k>=? and k<?';args=[key,key+'\U0010ffff'];order='k,id'
-    if lang=='sa' and fold(q)!=q.lower().strip('√- '):
+    key=fold(q);keys=keyboard_keys(a,lang,key)
+    cond,args=prefix_match(keys);order='k,id'
+    first=a.get('first_'+lang,'')
+    if first or len(keys)>1:
+     cases='case '
+     if first:
+      cases+='when h=? then 0 ';orderargs.append(first)
+      if lang=='gr':
+       cases+='when k=? then 1 when substr(k,1,length(?))=? then 2 ';orderargs.extend([fold(first)]*3)
+      else:
+       cases+='when substr(h,1,length(?))=? then 1 ';orderargs.extend([first]*2)
+     order=cases+'when k in '+placeholders(keys)+' then 3 else 4 end,k,id';orderargs.extend(keys)
+    if lang=='sa' and keys==[key] and key!=q.lower().strip('√- '):
      cond+=' and substr(h,1,length(?))=?';args.extend([q.strip('√- ')]*2)
    flags={'empty':'meaningful=0','text':'indexed=1','body':'meaningful=1','miss':'linked=0','link':'linked=1','distinct':'first=1'}
    flag=a.get('flag','')
@@ -104,7 +122,7 @@ def browse(study,a):
      order='case when h in ('+','.join('?' for _ in prefer)+') then 0 else 1 end,rank,id'
      args.extend(prefer)
    rows=[]
-   for i,h,r,b in db.execute('select id,h,ref,body from '+join+' where '+cond+' order by '+order+' limit ? offset ?',args+[LIMIT,offset]):
+   for i,h,r,b in db.execute('select id,h,ref,body from '+join+' where '+cond+' order by '+order+' limit ? offset ?',args+orderargs+[LIMIT,offset]):
     gl,ct,body=parts(k,zlib.decompress(b).decode());kind=''
     if terms:
      def hit(v):return re.search(r'(?<!\w)'+r'\W+'.join(map(re.escape,terms))+r'(?!\w)',keytext(v))
@@ -123,11 +141,14 @@ def verbs(study,a):
  key=fold(q);scope=a.get('scope','all');args=[l];tests=['lang=?']
  o=max(0,int(a.get('offset',0)))
  with connect(home(study)/'verbs.lex') as db:
+  keys=keyboard_keys(a,l,key);slots=placeholders(keys)
+  reverse='id in (select id from rev where lang=? and k in '+slots+')'
   if key:
    if l=='sa' and key[:1].isdigit():tests.append('code like ?');args.append(key+'%')
    else:
-    tests.append("(k>=? and k<? or id in (select id from rev where lang=? and k=?) or json_extract(data,'$.gloss') like ?)")
-    args.extend([key,key+'\U0010ffff',l,key,'%'+q.replace('%','').replace('_','')+'%'])
+    prefix,values=prefix_match(keys)
+    tests.append('('+prefix+' or '+reverse+" or json_extract(data,'$.gloss') like ?)")
+    args.extend(values+[l]+keys+['%'+q.replace('%','').replace('_','')+'%'])
   if scope=='core':tests.append('rank>0')
   if l=='gr':
    if scope=='teach':tests.append("instr(mask,'1')>0")
@@ -135,8 +156,15 @@ def verbs(study,a):
    if re.fullmatch('[1-6][0-3]',scope):tests.append('substr(mask,?,1)=?');args.extend([int(scope[0]),scope[1]])
   elif scope.isdigit():tests.append('gn=?');args.append(int(scope))
   where=' and '.join(tests);n=db.execute('select count(*) from verb where '+where,args).fetchone()[0]
-  order='case when h=? then 0 when k=? then 1 when id in (select id from rev where lang=? and k=?) then 2 else 3 end,' if key else ''
-  if key:args.extend([q.strip('√'),key,l,key])
+  order='';first=a.get('first_'+l,'')
+  if key:
+   order='case when h=? then 0 ';args.append(first or q.strip('√'))
+   if first:
+    if l=='gr':
+     order+='when k=? or id in (select id from rev where lang=? and k=?) then 1 ';args.extend([fold(first),l,fold(first)])
+    else:
+     order+='when id in (select id from rev where lang=? and w=?) then 1 ';args.extend([l,first])
+   order+='when k in '+slots+' then 2 when '+reverse+' then 3 else 4 end,';args.extend(keys+[l]+keys)
   order+=('rank,k' if scope=='core' else 'k,h') if l=='gr' else 'code'
   return dict(n=n,offset=o,limit=LIMIT,rows=[json.loads(s) for s, in db.execute('select data from verb where '+where+' order by '+order+' limit ? offset ?',args+[LIMIT,o])])
 def hints(study,l,h):
@@ -151,7 +179,8 @@ def enrich(reader,v,q):
   for hit in v['hits']:
    if l=='gr':
     gloss=db.execute('select zh from dcc where h=?',(hit[1],)).fetchone()
-    if gloss:hit[3]=gloss[0]
+    if gloss:
+     hit[3]=gloss[0];v.setdefault('common',[]).append(hit[1])
   raw=v['q']
   if l=='gr' and re.fullmatch(r'μεν[\s.…·,–—]+δε',fold(q)):
    v['hits']=reader.search('μέν','gr',False)['hits'];v['parts']=[['μέν','δέ','呼應詞組 · 一方面…另一方面…']]

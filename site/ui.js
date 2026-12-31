@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const E=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const ext=(u,t)=>`<a href="${E(u)}" target="_blank" rel="noopener noreferrer" style="white-space:nowrap">${E(t)}\u00A0↗</a>`;
+const ext=(u,t)=>`<a href="${E(u)}" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">${E(t)}\u00A0↗</a>`;
 const jump=(q,txt=q,l='auto')=>`<button type="button" class="linkword" data-q="${E(q)}" data-l="${l}">${E(txt)}</button>`;
 const opt=(v,t,a=false)=>`<option value="${E(v)}" ${a?'selected':''}>${E(t)}</option>`;
 const uniq=a=>[...new Set(a)],fmt=n=>Number(n).toLocaleString('en-US');
@@ -13,6 +13,14 @@ const modal=$('#modal');
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 
 async function api(name,params={}){
+ if(name==='search')return Roman.lookup(params,p=>api('nativeSearch',p));
+ if(name==='nativeSearch')name='search';
+ if(name==='verbs'||name==='browse'&&(!params.mode||params.mode==='head')){
+  for(const l of name==='verbs'?[params.lang]:['gr','sa']){
+   const spellings=Roman.keys((params.q||'').trim(),l);
+   if(spellings.length)params={...params,['keys_'+l]:spellings.join('|'),['first_'+l]:Roman.primary(params.q.trim(),l)};
+  }
+ }
  let r=await fetch('/api/'+name+'?'+new URLSearchParams({edition:ed,...params}));
  if(!r.ok)throw Error('查詢未完成，請核對本機資料版本。');
  return await r.json()
@@ -83,6 +91,7 @@ async function restoreReadState(st,token){
  focus=Math.min(st.focus||0,panels.length-1);
  picked=st.picked||'';
  pinned=Boolean(st.pinned);
+ typed=st.typed||typed;
  rel=st.rel??panels[originalSide]?.b?.[0]??null;
  bookState=st.bookState?{...st.bookState}:{};
  const wantedSheet=st.sheet==='mw'&&!info.private?'dc':(st.sheet||'morph');
@@ -108,6 +117,7 @@ async function load(){
  if(key==='study'||key==='open')ed=key;
  if(!info||info.private!==(ed==='study')){
   info=await api('info');if(token!==queryID)return;
+  for(const [zh,en] of info.glossPairs||[])Languages.register(zh,en);
   ed=info.private?'study':'open';
   $('#edition').value=ed;
   $('#edition option[value="study"]').disabled=!info.studyAvailable;
@@ -170,7 +180,13 @@ async function load(){
  const nextL=s.get('l')||(s.has('q')?'auto':lang);
  query=nextQ;lang=nextL;
  $('#q').value=query;$('#lang').value=lang;
- $('#q').oninput=()=>{if($('#lang').value===lang&&$('#q').value!==query)$('#lang').value='auto'};
+ $('#keyPreview').hidden=true;
+ $('#mode').onchange=$('#lang').onchange=keyPreview;
+ $('#q').oninput=()=>{
+  const v=$('#q').value.trim(),chosen=$('#lang').value;
+  if(chosen===lang&&v!==query&&(chosen==='pie'&&!v.startsWith('*')||chosen==='gr'&&/[ऀ-ॿ]/.test(v)||chosen==='sa'&&/[Ͱ-Ͽἀ-῿]/.test(v)))$('#lang').value='auto'
+  keyPreview()
+ };
 
  // Visually mark busy so reader never mistakes old word's table for new query (R1)
  $('#view').setAttribute('aria-busy','true');
@@ -213,7 +229,7 @@ async function load(){
  }
 
  const found=hits.find(x=>x[1]===forced)||hits[0];
- await choose(found,data.q,'',token,s.get('code')||'',s.get('show')||'');
+ await choose(found,found[7]||data.q,'',token,s.get('code')||'',s.get('show')||'');
  if(token===queryID){
   window.scrollTo(0,0);
   saveHistoryState();
@@ -221,7 +237,7 @@ async function load(){
 }
 
 async function panel(l,h,q,t=''){
- let a=await api('article',{lang:l,h});a.groups=grouped(a,q,t);a.i=0;a.q=q;
+ let a=await api('article',{lang:l,h});if(a.dcc)Languages.register(a.dcc[1],a.dcc[2]);a.groups=grouped(a,q,t);a.i=0;a.q=q;
  if(q)for(const b of a.groups)for(const rows of Object.values(b.cells))if(rows.length>1)rows.sort((x,y)=>Number(plain(y[1],l)===plain(q,l))-Number(plain(x[1],l)===plain(q,l)));
  a.versions=uniq(a.groups.map(g=>g.layer));return a
 }
@@ -233,6 +249,8 @@ function fromRel(a){
 }
 async function choose(hit,q,t='',token=++queryID,code='',show=''){
  let a=await panel(hit[0],hit[1],q,t);if(token!==queryID)return;
+ if(hit[7]&&typed!==q){parts=[];backLinks=[]}
+ typed=q||typed;
  panels=[a];pinned=false;rel=a.b[0];focus=0;bookState={};
  if(code&&a.groups.some(x=>x.code===code&&x.src==='vy')){
   const v=a.groups.findIndex(x=>x.code===code&&x.src==='vy'&&x.type==='verb'&&!x.d&&(x.hit>=135||x.ten==='prs'&&x.mood==='ind'&&x.voice!=='pass'));
@@ -271,11 +289,55 @@ function partList(){
  return parts.map(row=>`<div class="tags">${row.slice(0,-1).map(q=>jump(q)).join(' + ')} <span class="badge">${E(row.at(-1))}</span></div>`).join('')
 }
 function trail(){
- $('#trail').innerHTML=`<span class="trail-label">${hits.length?'候選':'示例'}</span>`+
- (hits.length?hits.slice(0,6).map(([l,h,n],i)=>`<button type="button" data-hit="${i}" class="${panels[originalSide]?.h===h?'chosen':''}">${E(h)}${n<14?'…':''}</button>`).join('')+`<span class="trail-divider" aria-hidden="true">·</span><button type="button" class="smtxt" data-act="analyses">全部分析</button>`:['ἔλαβον','δίδομεν','dadāti','πατρός','*h₁es-'].map(x=>jump(x)).join(''))+
- (parts.length?`<span class="trail-divider" aria-hidden="true">·</span><button type="button" class="smtxt" data-act="parts">連音拆詞</button>`:'')+`<span class="trail-divider" aria-hidden="true">·</span><button type="button" class="smtxt" data-act="compare">自選並排</button>`
+ const roman=hits.some(h=>h[7]),languages=uniq(hits.map(h=>h[0]));
+ const separator='<span class="trail-divider" aria-hidden="true">·</span>';
+ function candidate(hit){
+  const [l,h,n]=hit,selected=panels[originalSide];
+  return `<button type="button" data-hit="${hits.indexOf(hit)}" class="${selected?.h===h&&selected.l===l?'chosen':''}">${E(h)}${n<14?'…':''}</button>`
+ }
+ function group(label,items){
+  const current=panels[originalSide],chosen=items.find(x=>x[0]===current?.l&&x[1]===current.h);
+  const limit=roman&&languages.length>1?3:6;
+  const preferred=roman?items.filter(h=>!h[5].length||h[5].some(id=>!['ud','dx','pc','rv'].includes(id))):items;
+  const visible=(preferred.length?preferred:items).slice(0,limit);
+  if(chosen&&!visible.includes(chosen)){
+   if(visible.length>=limit)visible.pop();
+   visible.push(chosen)
+  }
+  return `<span class="trail-label">${label}</span>`+visible.map(candidate).join('')
+ }
+ const options=!hits.length?'<span class="trail-label">示例</span>'+['ἔλαβον','didvmi','dadAti','πατρός','*h₁es-'].map(x=>jump(x)).join(''):
+  roman?languages.map(l=>group(names[l],hits.filter(h=>h[0]===l))).join(separator):group('候選',hits);
+ const action=(act,title)=>`<button type="button" class="smtxt" data-act="${act}">${title}</button>`;
+ $('#trail').innerHTML=[options,hits.length&&action('analyses','全部分析'),parts.length&&action('parts','連音拆詞'),action('compare','自選並排')].filter(Boolean).join(separator)
 }
-
+function keyPreview(){
+ const box=$('#keyPreview'),q=$('#q').value.trim(),l=$('#lang').value;
+ const list=[];
+ if(['word','head'].includes($('#mode').value)&&q){
+  for(const [id,title] of [['gr','Mac 希臘文'],['sa','梵文 HK']]){
+   if(l!=='auto'&&l!==id)continue;
+   const spelling=Roman.primary(q,id);
+   if(spelling)list.push(`<span>${title}　<b class="lex" lang="${id==='gr'?'grc':'sa-Latn'}">${E(spelling)}</b></span>`)
+  }
+ }
+ box.hidden=!list.length;
+ box.innerHTML=list.length?'<span>按鍵預覽</span>'+list.join(''):''
+}
+const inputNames={mac:'Mac 希臘文',hk:'Harvard–Kyoto',fallback:'備用拼音'};
+function romanGuide(opener){
+ popup('打字提示',`<p>選「詞形／詞頭」和「自動辨識」即可同時查兩語。先按以下兩套鍵位比對，其他拼音排在後面。點例詞就能試查。</p>
+ <section class="entry"><h3>古希臘語 · Mac Greek Polytonic</h3>
+ <p><span class="key-example">${jump('ueow')} → θεός</span>　<span class="key-example">${jump('didvmi')} → δίδωμι</span>　<span class="key-example">${jump('anurvpow')} → ἄνθρωπος</span>　<span class="key-example">${jump('cyxh')} → ψυχή</span></p>
+ <div class="keymap">${['wertyuiop','asdfghjkl','zxcvbnm'].map(row=>'<div>'+[...row].map(k=>`<span><kbd>${k}</kbd>${Roman.mac(k)}</span>`).join('')+'</div>').join('')}</div>
+ <p>可略去重音和氣號，詞尾 ς 可打 w 或 s。想區分 ${jump('eimi')} 的兩種讀法，可在母音前輸入符號，試試 ${jump("e'im;i")} → εἰμί「是」和 ${jump('e-imi')} → εἶμι「去」。</p></section>
+ <section class="entry"><h3>梵語 · Harvard–Kyoto（HK）</h3>
+ <p><span class="key-example">${jump('kRSNa')} → kṛṣṇa</span>　<span class="key-example">${jump('ziva')} → śiva</span>　<span class="key-example">${jump('rAmaH')} → rāmaḥ</span>　<span class="key-example">${jump('bhU')} → bhū</span></p>
+ <div class="keymap">${['A I U R RR lR lRR','G J T Th D Dh N','z S s M H'].map(row=>'<div>'+row.split(' ').map(k=>`<span><kbd>${k}</kbd>${Roman.hk(k)}</span>`).join('')+'</div>').join('')}</div>
+ <p>大小寫有別。${jump('dadati')} 是「他們給」，${jump('dadAti')} 是「他給」。兩者同屬 √dā，可在「相近拼法」直接切換。</p></section>
+ <section class="entry"><h3>備用拼音</h3><p>也可以打 ${jump('didomi')}、${jump('anthropos')}、${jump('krishna')} 或 ${jump('shiva')}。希臘語可用 th、ph、ch 或 kh、ps，梵語可用 aa、ii、uu、sh、ri。</p>
+ <p>遇到多個候選，可指定語言，或貼上原文查詢。兩語拼法接近本身不代表同源。查 give 這類英文意思請改選「英文釋義」。</p></section>`,opener)
+}
 function readings(rows){
  return rows.map(([id,w,t,ref,ctx,note])=>{
   let url=info.sources[id][3],refname=ref.split(' · ')[0];
@@ -395,7 +457,7 @@ function drawPanel(a,i){
   : `<div class="folio-head"><h2 class="lemma">${(a.l==='sa'&&b?.type==='verb'?'√':'')+script(a.l,a.h,a.dev)}</h2><span class="gloss">${E(gloss.length>72?gloss.slice(0,71).trimEnd()+'…':gloss.replace(/[ ·]+$/,''))}</span></div>`;
  return `<article class="folio ${a.l}" data-panel="${i}" data-queried="${isQueried}">
  <div class="folio-top">
-  <span class="lang-label">${names[a.l]}<small>${ln[a.l]}</small>${b?.src==='vy'&&b.code?' <small class="mono">· '+E(b.code)+'</small>':''}${relBadge}</span>
+  <span class="lang-label">${names[a.l]}<small class="lang-en">${ln[a.l]}</small>${b?.src==='vy'&&b.code?' <small class="mono">· '+E(b.code)+'</small>':''}${relBadge}</span>
   <div class="tags">
    ${!isQueried&&panels.length>1?`<button type="button" class="text-action back-to-queried" data-scroll-panel="${originalSide}">↑ 回到${E(names[panels[originalSide].l])}</button>`:''}
    <button type="button" class="bare" data-act="switch">換詞 ⇄</button>
@@ -508,7 +570,7 @@ function drawRoots(n=0){
 /* ===== Tab 7: Sources & Coverage (V1 / E1) ===== */
 function evidence(){
  const ids=Object.entries(info.sources),sum=k=>ids.reduce((n,[,v])=>n+(v[5][k]||0),0),coverage=info.coverage;
- const edTitle=$('#edition option:checked').textContent;
+ const edTitle=ed==='study'?'非商業版':'公開候選版';
  $('#view').innerHTML=heading('資料與覆蓋',ed==='study'?'非商業版另含 MW、MW 名詞詞幹及 UD 希臘語料（共 '+ids.length+' 份來源），請依各層條款署名、限非商業使用及相同方式分享。':'公開候選版已隔離研究限定模組（共 '+ids.length+' 份來源），未收 MW 本機全文；公開前仍須履行署名與同授權義務。')+
  `<section class="section-block"><div class="between"><h2>${E(edTitle)}</h2><span class="badge ${ed==='study'?'badge-warn':'badge-cognate'}">${ids.length} 份來源</span></div>
  <div class="ledger-metrics">${[['head','詞條記錄'],['form','形態分析'],['ex','語料詞位'],['kin','詞族記錄']].map(([k,t])=>`<div><div class="counter">${fmt(sum(k))}</div><small>${t}</small></div>`).join('')}</div>
@@ -563,23 +625,24 @@ function changeGroup(i,j,k,restoreSelector=''){
 const category=g=>g.type==='decl'&&!g.kind?g.d||'decl':g.d||g.kind||g.ten||'other';
 
 function candidates(opener){
- popup('詞頭與全部分析',`<p class="fine">優先列原拼相合者，其次列忽略重音與長短音的候選（至多 44 詞頭，各前 10 筆分析）。請依上下文自行判讀。</p>`+hits.map(([l,h,n,g,an,ids],i)=>`<div class="entry"><div class="tags"><button type="button" class="linkword" data-hit="${i}">${E(h)}</button><span class="fine">${E(g)}</span></div><div class="fine">${ids.map(src).join(' · ')}</div>${an.map(([w,t,id,p],j)=>`<button type="button" class="choice" data-hit="${i}" data-reading="${j}"><span class="lex">${E(w)}</span>　${E(lab(t))}　<small>${E(p)} · ${src(id)}</small></button>`).join('')}</div>`).join(''),opener)
+ popup('詞頭與全部分析',`<p class="fine">${hits.some(h=>h[7])?'依鍵位與備用拼音列出有資料的讀法。不同語言的拼音相合並不表示同源。':'優先列原拼相合者，其次列忽略重音與長短音的候選。'}至多 44 個詞頭，各列前 10 筆分析。</p>`+hits.map(([l,h,n,g,an,ids,,form,method],i)=>`<div class="entry"><div class="tags"><small>${names[l]}${method?' · '+inputNames[method]:''}${form&&form!==h?" · "+E(form)+" →":""}</small><button type="button" class="linkword" data-hit="${i}">${E(h)}</button><span class="fine">${E(g)}</span></div><div class="fine">${ids.map(src).join(' · ')}</div>${an.map(([w,t,id,p],j)=>`<button type="button" class="choice" data-hit="${i}" data-reading="${j}"><span class="lex">${E(w)}</span>　${E(lab(t))}　<small>${E(p)} · ${src(id)}</small></button>`).join('')}</div>`).join(''),opener)
 }
 function custom(i,opener){
  replaceAt=i;
- popup(i>=panels.length?'加入對讀詞':'換詞對照',`<form id="otherform" class="tags"><input class="filter" type="search" aria-label="對讀詞" required maxlength="150" placeholder="詞形、原形或 *祖根" id="otherq"><button class="primary" type="submit">查詢</button></form><div id="otherhits" class="spacer"><div class="tags"><small>常用詞：</small>${['φέρω','bhṛ','δίδωμι','dā','mātṛ','πατήρ','chid','λανθάνω'].map(q=>`<button type="button" class="linkword" data-other="${E(q)}">${E(q)}</button>`).join('')}</div></div>`,opener);
+ popup(i>=panels.length?'加入對讀詞':'換詞對照',`<form id="otherform" class="tags"><input class="filter" type="search" aria-label="對讀詞" required maxlength="150" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="原文、Mac 鍵位、HK 或 *祖根" id="otherq"><button class="primary" type="submit">查詢</button></form><div id="otherhits" class="spacer"><div class="tags"><small>常用詞：</small>${['φέρω','bhṛ','δίδωμι','dā','mātṛ','πατήρ','chid','λανθάνω'].map(q=>`<button type="button" class="linkword" data-other="${E(q)}">${E(q)}</button>`).join('')}</div></div>`,opener);
 }
 async function findOther(q){
  const box=$('#otherhits');box.textContent='查找詞形…';
  const data=await api('search',{q,lang:'auto'});if(!box.isConnected||q!==$('#otherq').value.trim())return;
- otherHits=data.hits;otherQ=data.q;
- box.innerHTML=otherHits.map(([l,h,n,g,an],j)=>`<button type="button" class="choice" data-pick="${j}"><span class="lex">${E(h)}</span>　${E(g)}<br><small>${n<14?'相近詞頭　':''}${E(an.slice(0,3).map(([w,t])=>w+' · '+lab(t)).join(' / '))}</small></button>`).join('')||'<p class="fine">無相合詞頭。</p>'
+ otherHits=data.hits;otherQ=data.roman?q:data.q;
+ box.innerHTML=otherHits.map(([l,h,n,g,an],j)=>`<button type="button" class="choice" data-pick="${j}"><small>${names[l]}</small>　<span class="lex">${E(h)}</span>　${E(g)}<br><small>${n<14?'相近詞頭　':''}${E(an.slice(0,3).map(([w,t])=>w+' · '+lab(t)).join(' / '))}</small></button>`).join('')||'<p class="fine">無相合詞頭。</p>'
 }
 async function selectOther(j){
  const [l,h]=otherHits[j],token=++queryID;
- const a=await panel(l,h,otherQ);if(token!==queryID)return;
+ const selectedQ=otherHits[j][7]||otherQ;
+ const a=await panel(l,h,selectedQ);if(token!==queryID)return;
  panels[replaceAt]=a;rel=null;pinned=true;
- if(replaceAt===originalSide){query=otherQ;typed=otherQ;hits=otherHits;lang=l;backLinks=[];$('#q').value=otherQ;$('#lang').value=l}
+ if(replaceAt===originalSide){query=otherQ;typed=selectedQ;hits=otherHits;lang=l;backLinks=[];$('#q').value=otherQ;$('#lang').value=l}
  sheet='morph';
  if(!panels[focus]?.groups.length)focus=replaceAt;
  if(a.groups[0]?.sel||panels.length===1){focus=replaceAt;picked=a.groups[0]?.sel||Object.keys(a.groups[0]?.cells||{})[0]}
@@ -620,7 +683,7 @@ document.addEventListener('click',async e=>{
   if(d.parallel!==undefined){modal.close();await useParallel(+d.parallel);return}
   if(d.other!==undefined){$('#otherq').value=d.other;await findOther(d.other);return}
   if(d.pick!==undefined){modal.close();await selectOther(+d.pick);return}
-  if(d.hit!==undefined){if(modal.open)modal.close();const h=hits[+d.hit],r=h[4][d.reading];await choose(h,r?r[0]:typed,r?r[1]+'@'+r[2]:'');return}
+  if(d.hit!==undefined){if(modal.open)modal.close();const h=hits[+d.hit],r=h[4][d.reading];await choose(h,r?r[0]:d.spelling||h[7]||typed,r?r[1]+'@'+r[2]:'');return}
   if(d.cell!==undefined){selectCellInPlace(i,d.cell);return}
   if(d.quickcell!==undefined){selectCellInPlace(i,d.quickcell);return}
   if(d.scrollPanel!==undefined){
@@ -634,6 +697,7 @@ document.addEventListener('click',async e=>{
   if(d.proof!==undefined){proof(i,d.proof,el);return}
   if(d.witness!==undefined){await witnesses(i,d.witness,Number(d.offset||0),d.only||'',el);return}
   switch(d.act){
+   case 'roman':romanGuide(el);break;
    case 'analyses':candidates(el);break;
    case 'parts':popup('連音與拆詞',partList()+'<p class="fine spacer">按規則反推或語料切分所得，不代表句義或唯一讀法。</p>',el);break;
    case 'parallel':parallels(el);break;

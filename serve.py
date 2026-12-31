@@ -10,7 +10,7 @@ from urllib.parse import parse_qs,urlparse
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 SITE=ROOT/'site'
 FILES={'/':('index.html','text/html'),'/index.html':('index.html','text/html'),'/ui.css':('ui.css','text/css'),'/ui.js':('ui.js','text/javascript'),'/rules.js':('rules.js','text/javascript'),'/glyph.woff2':('glyph.woff2','font/woff2'),'/gentium.ttf':('gentium.ttf','font/ttf'),'/devanagari.ttf':('devanagari.ttf','font/ttf')}
-for asset in ('catalog.js','grammar.js','catalog.css'):
+for asset in ('roman.js','english.js','languages.js','catalog.js','grammar.js','catalog.css'):
  FILES['/'+asset]=(asset,'text/css' if asset.endswith('css') else 'text/javascript')
 class App(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -35,20 +35,21 @@ class App(BaseHTTPRequestHandler):
    if f.is_file():return self.send(f.read_bytes(),'application/pdf' if f.suffix=='.pdf' else 'application/octet-stream' if f.suffix=='.gz' else 'text/plain')
   if p=='/status':return self.send(dict(name='ie-atlas',study=self.server.study))
   if not p.startswith('/api/'):return self.send({},code=404)
-  a={k:v[0][:160] for k,v in parse_qs(u.query).items() if v}
+  a={k:v[0][:2048 if k in ('keys_gr','keys_sa') else 160] for k,v in parse_qs(u.query).items() if v}
   private=self.server.study and a.get('edition')=='study'
   l=a.get('lang','auto');h=a.get('h','')
   r=Reader(private)
   try:
    if p=='/api/info':
     out=r.info();out['books']=books.stats(private);out['studyAvailable']=self.server.study
+    with books.connect(books.home(private)/'verbs.lex') as db:out['glossPairs']=db.execute('select zh,en from dcc').fetchall()
     f=ROOT/'data'/('study' if private else 'open')/'coverage.json'
     if f.exists():out['coverage']=json.loads(f.read_text())
     checks=f.with_name('checks.json')
     if checks.exists():out['checks']=json.loads(checks.read_text())
    elif p=='/api/roots':
     out=[[id,*row] for id in ['ed','ie','wp'] for row in r.dbs[id].execute('select h,pos,gloss,k from head order by h')]
-   elif p=='/api/search':out=books.enrich(r,r.search(a.get('q',''),l),a.get('q',''))
+   elif p=='/api/search':out=books.enrich(r,r.search(a.get('q',''),l,parts=a.get('probe')!='1'),a.get('q',''))
    elif p=='/api/article':
     out=r.article(l,h);out.update(books.hints(private,l,h))
    elif p=='/api/browse':out=books.browse(private,a)

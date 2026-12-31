@@ -4,7 +4,18 @@
 
 ## [線上查詞 · NC22](https://indo-european.ex-libris.workers.dev/)
 
+[繁體中文](https://indo-european.ex-libris.workers.dev/?ui=zh) · [English](https://indo-european.ex-libris.workers.dev/?ui=en)　頁首切換語言會保留查詢和選取的格位，並在此瀏覽器記住選擇。原典保留原文。手機可左右滑動頁首原有導覽列。
+
 開啟即用，預設為 22 層非商業版。可以從 [ἔλαβον](https://indo-european.ex-libris.workers.dev/#study?q=ἔλαβον)、[ददाति](https://indo-european.ex-libris.workers.dev/#study?q=ददाति)、[MW 的 dā](https://indo-european.ex-libris.workers.dev/#dictionary?book=mw&h=dā) 或 [資料與覆蓋](https://indo-european.ex-libris.workers.dev/#evidence) 開始。
+
+**直接用英文鍵盤查兩語**，保留「詞形／詞頭」與「自動辨識」即可。輸入時先看按鍵預覽，送出後看有資料支持的詞頭和詞形。點「打字提示」可以看鍵位對照、大小寫差異和可直接試查的例詞。
+
+| 優先輸入方式 | 試查 |
+|---|---|
+| [Mac Greek Polytonic](https://www.charlieslanguagepage.com/CWslanguagepage/Greek%20letters%20on%20Mac%20OS%20X.pdf) | [ueow](https://indo-european.ex-libris.workers.dev/#study?q=ueow) → θεός、[didvmi](https://indo-european.ex-libris.workers.dev/#study?q=didvmi) → δίδωμι、[anurvpow](https://indo-european.ex-libris.workers.dev/#study?q=anurvpow) → ἄνθρωπος。可略去氣號與重音，詞尾 ς 可打 w 或 s。 |
+| [梵語 Harvard–Kyoto](https://www.sanskritlibrary.org/Sanskrit/Vyakarana/Dhatupatha/mdhvcanidx/disp1/encodinghelp.html) | [kRSNa](https://indo-european.ex-libris.workers.dev/#study?q=kRSNa) → kṛṣṇa、[ziva](https://indo-european.ex-libris.workers.dev/#study?q=ziva) → śiva。保留大小寫，[dadAti](https://indo-european.ex-libris.workers.dev/#study?q=dadAti) → dadāti「他給」，[dadati](https://indo-european.ex-libris.workers.dev/#study?q=dadati) → dadati「他們給」。 |
+
+「詞頭起首」、動詞索引和自選並排也支援這兩套輸入。didomi、anthropos、krishna 等列為備用拼音。若兩語都有讀法，可指定語言或點候選詞頭。查 give 這類意思請選「英文釋義」。這項功能已加入線上版及目前的原始碼，舊版 v1.0.0 下載包維持原樣。
 
 網站按需載入壓縮索引，詞形分析與全文比對在瀏覽器內完成。查詢文字會留在網址的 # 片段，分享連結時請留意。提供檔案的 Cloudflare 會收到連線資訊和使用的分片路徑。需要完全離線時請使用下方下載版。[網頁版建置、測試與檢索差異](web/README.md)
 

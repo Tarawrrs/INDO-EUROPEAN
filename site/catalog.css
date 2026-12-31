@@ -1007,6 +1007,11 @@ dialog .detailpp .widegrid td:nth-child(2) { min-width: 155px; }
   .book-sticky-head { font-size: 16.5px; }
   .book-sticky-actions .sticky-jump-desktop { display: none; }
   .volume { scroll-margin-top: 112px; }
+  /* Keep the highlighted entry inside the existing small-screen gutter. */
+  .targetrow, .chosenAnchor.volume {
+    margin-inline: max(-14px, calc((100% - 100vw) / 2));
+    padding-inline: min(14px, calc((100vw - 100%) / 2));
+  }
   .sensenum { scroll-margin-top: 112px; }
   .trio-table th, .trio-table td { padding: 8px 9px; }
   .trio-form { font-size: 18.5px; }

@@ -1,4 +1,5 @@
 'use strict';
+if(typeof importScripts==='function')importScripts('/roman.js');
 // All lookups run in a dedicated browser worker. Only numbered, same-origin
 // archives are fetched. In-flight reads share a promise and the cache is bounded.
 const cache=new Map(), unique=a=>[...new Set(a)], all=a=>Promise.all(a);
@@ -182,14 +183,14 @@ async function split(q,l,raw){
  }
  return out.slice(0,8)
 }
-async function search({q='',lang='auto'},ed,info,parts=true){
+async function search({q='',lang='auto',probe=false},ed,info,parts=true){
  q=nfc(q.trim()).slice(0,160);
  const l=['sa','gr','pie'].includes(lang)?lang:/^\*|[₁₂₃ʰʷ]/.test(q)?'pie':/[\u0370-\u03ff\u1f00-\u1fff]/.test(q)?'gr':'sa';
  if(l==='gr'&&q==='δίδομεν')return (await get('start'+ed))[0];
  if(l==='gr'&&/^μεν[\s.…·,–—]+δε$/.test(fold(q)))return {...await search({q:'μέν'},ed,info),parts:[['μέν','δέ','呼應詞組 · 一方面…另一方面…']]};
  const raw=spell(q,l),key=fold(raw),hits=new Map(),needle=exact(raw,l);
  if(!key)return {hits:[],parts:[],lang:l,q:raw};
- const [cats,records,related,segments]=await all([rows('c'+l,key,key.length>=3),rows('q'+l,key),l==='pie'?[]:get('related'+ed+l),parts?split(q,l,raw):[]]);
+ const [cats,records,related,segments]=await all([rows('c'+l,key,!probe&&key.length>=3),rows('q'+l,key),l==='pie'||probe?[]:get('related'+ed+l),parts&&!probe?split(q,l,raw):[]]);
  function add(h,w,t,id,score,z){
   if(!h||!info.sources[id])return;
   if(!hits.has(h))hits.set(h,[l,h,-1000,'',[],[],l==='sa'?dev(h):'']);
@@ -223,7 +224,7 @@ async function search({q='',lang='auto'},ed,info,parts=true){
   const alt=raw.slice(0,-1)+'m';
   for(const [,h,score,,forms] of (await search({q:alt,lang:l},ed,info,false)).hits)if(score>=100)for(const [w,t,id] of forms)if(w===alt)add(h,w,t,id,score-3)
  }
- if(hits.size<5){
+ if(!probe&&hits.size<5){
   const n={};
   // A one-letter prefix can have tens of thousands of descendants.
   // Keep suggestions local to the first matching directory block.
@@ -242,13 +243,14 @@ async function search({q='',lang='auto'},ed,info,parts=true){
  }
  const ranked=[...hits.values()].sort((a,b)=>b[2]-a[2]).slice(0,44);
  await all(ranked.map(async y=>{
-  const h=y[1],keyH=fold(h),g=(keyH===key||(key.length>=3&&keyH.startsWith(key)))?cats:await rows('c'+l,keyH);
+  const h=y[1],keyH=fold(h),g=(keyH===key||(!probe&&key.length>=3&&keyH.startsWith(key)))?cats:probe?[]:await rows('c'+l,keyH);
   const prio=l==='gr'?['wg','lsj']:l==='sa'?['ws','dc','mw','vy','sh']:['ed','ie','wp'];
   for(let id of prio){const v=info.sources[id]&&g.find(a=>a[1]===id&&a[2]===h&&a[3]);if(v){y[3]=v[3];break}}
   const base=info.bridges.find(a=>a[{gr:0,sa:1,pie:2}[l]]===h)?.[3];if(base)y[3]=base+'　'+y[3];
   if(l==='gr'&&R.dcc[h])y[3]=R.dcc[h][1]
  }));
  if(l==='gr'&&R.dcc[raw]&&!hits.has(raw)){ranked.push([l,raw,98,R.dcc[raw][1],[],[],'']);ranked.sort((a,b)=>b[2]-a[2])}
+ if(probe)return {hits:ranked,common:l==='gr'?ranked.filter(y=>R.dcc[y[1]]).map(y=>y[1]):[]};
  return {hits:ranked,parts:segments,lang:l,q:raw,related:related.filter(([k,h,,w])=>k===key&&h!==raw&&(l==='gr'?short(w)===short(raw):plain(w)===plain(raw))).slice(0,30).map(x=>x.slice(1))}
 }
 
@@ -293,9 +295,12 @@ async function browseOne(k,o,ed){
  const terms=q&&['text','meaning','cite'].includes(mode)?(keytext(q).match(/[\p{L}\p{N}]+/gu)||[]).slice(0,16):[];
  const [dir,candidates]=await all([get('i'+k),terms.length?matches(k,terms,mode):null]);
  const ids=[],head=i=>dir[i-1][0],ck=i=>dir[i-1][1];
+ const l=k==='lsj'?'gr':'sa',prefixes=mode==='head'||!mode?Roman.keys(q,l):[];
+ const primary=prefixes.length&&Roman.primary(q,l),first=primary&&fold(primary);
  function accept(i){
   const [h,s,parent,bits]=dir[i-1];
   if(mode==='parent'){if(parent!==+q)return}
+  else if(!candidates&&prefixes.length){if(!prefixes.some(x=>s.startsWith(x)))return}
   else if(!candidates&&q&&(!s.startsWith(key)||(k!=='lsj'&&key!==q.toLowerCase().replace(/^[ √-]+|[ √-]+$/g,'')&&!h.startsWith(q.replace(/^[ √-]+|[ √-]+$/g,'')))))return;
   const flags={empty:!(bits&1),text:bits&2,body:bits&1,distinct:bits&4,link:(bits&4)&&(bits&(ed==='study'?16:8)),miss:(bits&4)&&!(bits&(ed==='study'?16:8))};
   if(Object.hasOwn(flags,o.flag)&&!flags[o.flag])return;
@@ -308,7 +313,17 @@ async function browseOne(k,o,ed){
   ids.sort((a,b)=>Number(prefer.has(head(b)))-Number(prefer.has(head(a)))||a-b)
  }else{
   for(let i=1;i<=dir.length;i++)accept(i);
-  if(q&&mode!=='parent')ids.sort((a,b)=>ck(a)<ck(b)?-1:ck(a)>ck(b)?1:a-b)
+  if(q&&mode!=='parent'){
+   const priority=i=>{
+    if(primary){
+     if(head(i)===primary)return 0;
+     if(l==='gr'?ck(i)===first:head(i).startsWith(primary))return 1;
+     if(l==='gr'&&ck(i).startsWith(first))return 2
+    }
+    return prefixes.includes(ck(i))?3:4
+   };
+   ids.sort((a,b)=>priority(a)-priority(b)||(ck(a)<ck(b)?-1:ck(a)>ck(b)?1:a-b))
+  }
  }
  const pat=terms.length?new RegExp('(?<![\\p{L}\\p{N}])'+terms.join('[^\\p{L}\\p{N}]+')+'(?![\\p{L}\\p{N}])','u'):null;
  const results=await all(ids.slice(off,off+18).map(async i=>{
@@ -328,15 +343,20 @@ async function browseOne(k,o,ed){
 async function verbs(o,ed){
  const l=o.lang==='sa'?'sa':'gr',s=o.scope||'all',offset=offsetOf(o);
  const q=nfc(l==='sa'?roman(o.q||''):o.q||'').trim(),key=fold(q),data=await get('verbs'+ed+l);
- const num=l==='sa'&&/^\d/.test(key);
+ const num=l==='sa'&&/^\d/.test(key),prefixes=Roman.keys(q,l);
+ const primary=Roman.primary(q,l),first=primary&&fold(primary);
+ if(!prefixes.length)prefixes.push(key);
  const last=q.toLowerCase().replace(/[%_]/g,'');
  let list=[];
  for(const [,k,rank,code,gn,mask,v,rev] of data){
   if(s==='core'&&!rank||s==='teach'&&!mask.includes('1')||s==='six'&&mask!=='111111')continue;
   if(l==='sa'&&/^\d+$/.test(s)&&gn!==+s||l==='gr'&&/^[1-6][0-3]$/.test(s)&&mask[+s[0]-1]!==s[1])continue;
-  const reverse=key&&rev.some(x=>x[0]===key);
-  if(key&&(num?!code.startsWith(key):!k.startsWith(key)&&!reverse&&!String(v.gloss).toLowerCase().includes(last)))continue;
-  list.push([!key?0:v.h===q.replace(/^√/,'')?0:k===key?1:reverse?2:3,s==='core'&&l==='gr'?rank:0,v])
+  const reverse=key&&rev.some(x=>prefixes.includes(x[0]));
+  if(key&&(num?!code.startsWith(key):!prefixes.some(x=>k.startsWith(x))&&!reverse&&!String(v.gloss).toLowerCase().includes(last)))continue;
+  const head=primary||q.replace(/^√/,'');
+  const direct=primary&&(l==='gr'?k===first||rev.some(x=>x[0]===first):rev.some(x=>x[1]===primary));
+  const priority=!key||v.h===head?0:direct?1:prefixes.includes(k)?2:reverse?3:4;
+  list.push([priority,s==='core'&&l==='gr'?rank:0,v])
  }
  list.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  return {n:list.length,offset,limit:18,rows:list.slice(offset,offset+18).map(x=>x[2])}
@@ -344,11 +364,11 @@ async function verbs(o,ed){
 async function api(name,o,ed){
  await ready();
  const info=await get('info'+ed);
- if(name==='info')return info;
+ if(name==='info')return {...info,glossPairs:Object.values(R.dcc).map(v=>v.slice(1,3))};
  if(name==='roots')return get('roots');
  if(name==='article')return article(o,ed,info);
  if(name==='examples')return examples(o,info);
- if(name==='search')return search(o,ed,info);
+ if(name==='search')return Roman.lookup(o,x=>search(x,ed,info));
  if(name==='verbs')return verbs(o,ed);
  const allowed=Object.keys(info.books.books);
  if(o.book&&o.book!=='all'&&!allowed.includes(o.book))throw Error('Book unavailable');

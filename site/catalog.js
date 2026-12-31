@@ -43,7 +43,7 @@ function readWord(h,l,word=h,code='',label=h){
 
 /* ===== Dictionary Directory & Browse (D1 / D2) ===== */
 function bookForm(o){
- return `<form id="bookForm" class="shelfForm"><input name="q" type="search" aria-label="辭典查詢" value="${E(o.q||'')}" placeholder="輸入詞形、詞頭，或切換「全文／釋義」查 give"><select aria-label="辭典範圍" name="book">${opt('all','全部辭典',!o.book||o.book==='all')+Object.keys(info.books.books).map(x=>opt(x,bookLabel[x],o.book===x)).join('')}</select><select name="mode" aria-label="辭典查法">${[['word','查詞形'],['head','詞頭起首'],['text','全文'],['meaning','英文釋義'],['cite','引文／書證']].map(([x,t])=>opt(x,t,x===(o.mode||'word'))).join('')}</select><button class="primary" type="submit">查詢</button></form>`
+ return `<form id="bookForm" class="shelfForm"><input name="q" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="辭典查詢" value="${E(o.q||'')}" placeholder="原文、Mac 鍵位或 HK，查 give 請選「英文釋義」"><select aria-label="辭典範圍" name="book">${opt('all','全部辭典',!o.book||o.book==='all')+Object.keys(info.books.books).map(x=>opt(x,bookLabel[x],o.book===x)).join('')}</select><select name="mode" aria-label="辭典查法">${[['word','查詞形'],['head','詞頭起首'],['text','全文'],['meaning','英文釋義'],['cite','引文／書證']].map(([x,t])=>opt(x,t,x===(o.mode||'word'))).join('')}</select><button class="primary" type="submit">查詢</button></form>`
 }
 function pagelinks(page,o,n,start,size,offsetKey='offset'){
  const go=(i,t)=>localLink(page,{...o,[offsetKey]:i},t,'pager');
@@ -243,7 +243,7 @@ async function showBook(el,book,h,id='',inline=false,find=''){
  el.innerHTML=`${stickyBar}<div class="book-shell ${outlineHtml?'has-outline':''}">${outlineHtml}<section class="bookreader ${l}"><div class="book-header">
  <div class="between"><div><h2 class="book-lemma">${E(head)}${target.dev?' <span class="dev">'+E(target.dev)+'</span>':''}</h2><small>${E(bookLabel[book])} · 同拼 ${data.n} 筆 · ${E(info.sources[book][2])} · ${source(book)}</small></div>
  <div class="tags fine">${before?arrowLink(book,before[0],'← '+before[1]):''}　${after?arrowLink(book,after[0],after[1]+' →'):''}　${localLink('dictionary',{book,mode:'head',q:head},'查同首詞')}</div></div>
- <div class="book-apparatus"><strong>編者說明</strong>：${book==='lsj'?'斜體為原版釋義標記；點虛底線縮寫可查展開，點引文中希臘詞可回查形態（按返回鍵可續讀）。':book==='mw'?'依 1899 年原書順序排列，H1–H4 為記錄層級，頁欄 473,2 表第 473 頁第 2 欄。'+activeRootNote:'每筆依 DCS 詞目編號分列。'}</div>
+ <div class="book-apparatus"><strong>編者說明</strong>：<span>${book==='lsj'?'斜體為原版釋義標記；點虛底線縮寫可查展開，點引文中希臘詞可回查形態（按返回鍵可續讀）。':book==='mw'?'依 1899 年原書順序排列，H1–H4 為記錄層級，頁欄 473,2 表第 473 頁第 2 欄。':'每筆依 DCS 詞目編號分列。'}</span>${E(activeRootNote)}</div>
  ${book!=='dc'?abbrPanel():''}
  ${match?`<div class="matchline"><span>目前查詢屬第 ${gn} 類動詞</span><button type="button" data-anchor="rec-${match.i}" data-loc="科隆 L ${E(match.m.L)} · 頁欄 ${E(match.m.pc)}" class="mini">跳到同類詞條 L ${E(match.m.L)}（頁欄 ${E(match.m.pc)}）↓</button><small>請仍核對該條釋義</small></div>`:''}
  ${toc}</div>
@@ -338,7 +338,7 @@ async function verbPage(s,token){
  const scriptSelect=!gr?`<select id="verbScript" aria-label="梵語文字顯示">${opt('roman','IAST',$('#script').value==='roman')}${opt('both','雙行',$('#script').value==='both')}${opt('dev','天城文',$('#script').value==='dev')}</select>`:'';
  const top=heading(gr?'希臘語主要詞形':'梵語動詞根（Dhātupāṭha）',gr?'橫向比較六大主要形系統；點列首詞頭可核對所有異形與來源依據。':'每個根號獨立成列（共 2,229 筆），分清同拼異義；四欄皆為第三人稱單數規則代表形。')+
  `<div class="subtabs">${localLink('verbs',{l:'gr'},'希臘語 · 六大主要形',gr?'tabon':'taboff')}${localLink('verbs',{l:'sa'},'梵語 · 十類動詞根',gr?'taboff':'tabon')}</div>
- <form id="verbForm" class="shelfForm"><input name="q" type="search" aria-label="查動詞清單" value="${E(o.q||'')}" placeholder="${gr?'λαμβάνω、ἔλαβον、簡義':'dā、ददाति、03.0010'}"><input type="hidden" name="l" value="${l}"><select name="scope" aria-label="篩選清單">${scopes.map(([k,n])=>opt(k,n,k===scope)).join('')}</select>${scriptSelect}<button class="primary" type="submit">篩選</button>${localLink('verbs',{l,scope:'all'},'全索引')}</form>`;
+ <form id="verbForm" class="shelfForm"><input name="q" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="查動詞清單" value="${E(o.q||'')}" placeholder="${gr?'λαμβάνω、lambanv、簡義':'dā、dadAti、03.0010'}"><input type="hidden" name="l" value="${l}"><select name="scope" aria-label="篩選清單">${scopes.map(([k,n])=>opt(k,n,k===scope)).join('')}</select>${scriptSelect}<button class="primary" type="submit">篩選</button>${localLink('verbs',{l,scope:'all'},'全索引')}</form>`;
  const view=$('#view');view.innerHTML=top+'<p class="fine">正在讀取動詞索引…</p>';
  let a=await api('verbs',{...o,lang:l,scope});if(token!==queryID)return;verbRows=a.rows;
  const columns=gr?['動詞與簡義',...ppNames.map((n,i)=>(i+1)+' · '+n)]:['編號與動詞根','類別 / gaṇa','詞根義','現在 P','現在 Ā','未來','完成'];
@@ -406,6 +406,27 @@ function parseZoneHTML(){
  ${sel&&!g?tagLinks(b,k,wPlain):''}`
 }
 
+function spellingChoices(a,hit){
+ if(!hit?.[7])return '';
+ const keys=new Set(Roman.keys(query.trim(),a.l)),current=plain(typed,a.l);
+ const found=new Map(),b=a.groups[a.i];
+ function include(w,cell=''){
+  if(!keys.has(Roman.bare(w)))return;
+  const k=plain(w,a.l);
+  if(!found.has(k))found.set(k,{w:k===current?typed:w,cell});
+  else if(cell&&found.get(k).cell!==cell)found.get(k).cell=''
+ }
+ // Prefer other readings within the same paradigm, before homographs
+ // elsewhere in the article. Never infer a cell from spelling alone.
+ if(b)for(const [k,rs] of Object.entries(b.cells))for(const r of rs)include(r[1],k);
+ include(typed);
+ for(const r of a.f){if(found.size>=6)break;include(r[1])}
+ if(found.size<2)return '';
+ return `<div class="rootchip"><span class="rootchip-label">相近拼法</span>${[...found].map(([k,{w,cell}])=>{
+  const desc=cell&&['verb','decl'].includes(b.type)?shortCellTag(b,cell):'';
+  return `<button type="button" data-hit="${hits.indexOf(hit)}" data-spelling="${E(w)}" aria-pressed="${k===current}" class="${k===current?'root-active':''}">${E(w)}${desc?' · '+E(desc):''}</button>`
+ }).join('')}</div>`
+}
 function summaryBox(){
  const a=panels[originalSide];if(!a||a.l==='pie')return '';
  const b=a.groups[a.i],g=a.l==='gr',hit=hits.find(x=>x[1]===a.h);
@@ -415,7 +436,8 @@ function summaryBox(){
  const note=grNotes[a.h]||'';
  const related=backLinks.filter(([h])=>h!==a.h);
  const sourceName=a.dcc?'DCC #'+a.dcc[0]+' · 繁中簡義':guide?'編者簡義':!g&&b?.type==='verb'&&b.src==='vy'?'Dhātupāṭha':head?src(head[0]):'';
- const showQuery=plain(query,a.l)!==plain(a.h,a.l);
+ const showQuery=hit?.[8]||plain(query,a.l)!==plain(a.h,a.l);
+ const method=hit?.[8]&&(typed===hit[7]?inputNames[hit[8]]:'相近拼法');
  const rootBadge=!g&&b?.type==='verb'&&b.src==='vy'&&b.code?`<span class="root-id-pill">詞根 ${E(b.code)}${b.cl?.startsWith('cl')?' · 第 '+b.cl.slice(2)+' 類':''}</span>`:'';
  const rootChips=!g&&r&&a.verbs.length>1?`<div class="rootchip"><span class="rootchip-label">同拼詞根：</span>${a.verbs.slice().sort((x,y)=>Number(y.code===b?.code)-Number(x.code===b?.code)).map(v=>{
   const isAct=v.code===b?.code;
@@ -434,7 +456,7 @@ function summaryBox(){
   <div class="entry-primary">
    <div class="entry-head-row">
     <div class="entry-head-main">
-     ${showQuery?`<span class="head-query" title="原查詢詞形">${E(query)}</span><span class="head-sep" aria-hidden="true">·</span>`:''}
+     ${showQuery?`${method?`<small class="fine">${E(method)}</small>`:''}<span class="head-query" title="原查詢詞形">${E(query)}</span><span class="head-sep" aria-hidden="true">·</span>`:''}
      <h1 class="head-lemma">${!g&&b?.type==='verb'?'√':''}${script(a.l,a.h,a.dev)}</h1>
      ${rootBadge}
      <span class="readinggloss">${E(cn.slice(0,135))}</span>
@@ -442,6 +464,7 @@ function summaryBox(){
     ${!hasAside&&sourceName?`<span class="entry-source">${E(sourceName)}</span>`:''}
    </div>
    <div id="summaryParse" class="parse-zone">${parseZoneHTML()}</div>
+   ${spellingChoices(a,hit)}
    ${rootChips}
    ${inlineSplits}
    ${related.length?'<div class="fine spacer">也見於：'+related.map(([h,c,q])=>readWord(h,a.l,q,c,h+' '+c)).join('　')+'</div>':''}

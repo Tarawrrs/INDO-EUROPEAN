@@ -6,9 +6,12 @@
 <title>古希臘語・梵語比較形態學</title>
 <link rel="stylesheet" href="ui.css">
 <link rel="stylesheet" href="catalog.css">
+<script defer src="roman.js"></script>
 <script defer src="rules.js"></script>
 <script defer src="grammar.js"></script>
 <script defer src="catalog.js"></script>
+<script defer src="english.js"></script>
+<script defer src="languages.js"></script>
 <script defer src="ui.js"></script>
 </head>
 <body>
@@ -30,6 +33,7 @@
    <a href="#evidence">資料與覆蓋</a>
   </nav>
   <div class="edition-wrap">
+   <button type="button" id="locale" class="mini" data-no-translate lang="en" aria-label="Switch to English">English</button>
    <select id="edition" class="ghost-select" aria-label="資料版本"><option value="study">非商業版</option><option value="open">公開候選版</option></select>
   </div>
  </div>
@@ -40,7 +44,8 @@
   <form id="finder" role="search">
    <div class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.5 15.5 5 5"/></svg>
-    <input id="q" type="search" aria-label="輸入希臘語、梵語詞形、詞頭或 PIE 祖根" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="輸入詞形、詞頭或祖根，如 ἔλαβον、dadāti、πατρός、*h₁es-">
+    <input id="q" type="search" aria-label="輸入希臘語、梵語詞形、詞頭或 PIE 祖根" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="輸入詞形、詞頭或祖根，如 ἔλαβον、dadāti、πατρός、*h₁es-">
+    <button type="button" class="mini typing-guide" data-act="roman" aria-haspopup="dialog">打字提示</button>
     <span class="search-sep" aria-hidden="true"></span>
     <select id="mode" class="ghost-select" aria-label="查詢方式">
      <option value="word">詞形／詞頭</option>
@@ -59,6 +64,7 @@
     </select>
     <button class="primary" type="submit">查詢</button>
    </div>
+   <div id="keyPreview" aria-live="polite" hidden></div>
   </form>
   <div class="control-sub">
    <div class="smallline" id="trail" aria-label="候選詞頭與相關操作"></div>
