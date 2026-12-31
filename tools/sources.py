@@ -19,8 +19,11 @@ S={
 'ws':('sa','Wiktionary · SA','CC BY-SA 4.0','https://kaikki.org/dictionary/Sanskrit/index.html','English Wiktionary contributors 經 Wiktextract／Kaikki。天城文轉 IAST，社群詞幹、詞義與表式。古典文法優先看 Heritage。'),
 'rv':('sa','RV · Zürich','CC BY 4.0','https://github.com/VedaWebProject/vedaweb-data/tree/main/rigveda/TEI','Rigveda · University of Zurich，VedaWeb / CCeH。J. Halfmann、N. Korobzow、A. Casaretto、A. Fischer、P. Coenen 等修訂。擷取 zurich_info 和 pāda，保留原詞根編號與重音，合併形態代碼。'),
 'wp':('pie','Wiktionary · PIE','CC BY-SA 4.0','https://kaikki.org/dictionary/Proto-Indo-European/index.html','English Wiktionary contributors 經 Wiktextract／Kaikki。重建、詞族與模板生成詞形皆為候選。詞族可能跨越多層派生，不能直接認作同一屈折格。'),
+'mw':('sa','MW · Cologne','CC BY-NC-SA 3.0','https://www.sanskrit-lexicon.uni-koeln.de/scans/MWScan/2020/web/webtc/download.html','Monier-Williams 1899，Cologne Digital Sanskrit Lexicon。© 2014 The Sanskrit Library and Thomas Malten。依 XML 檔頭，另保留 XML 及結構索引，梵語轉 IAST，保留 L 編號。限非商業使用。'),
+'nom':('sa','MW 詞幹推算','CC BY-NC-SA 3.0','https://github.com/sanskrit/data/tree/main/monier-williams','Sanskrit Data 的 MW 詞幹與性別，經 Vidyut 推算。未核實缺格、專名、複合詞或陰性衍生等特例，限非商業研究。'),
+'ud':('gr','UD Perseus','CC BY-NC-SA 2.5','https://github.com/UniversalDependencies/UD_Ancient_Greek-Perseus','UD Ancient Greek Perseus contributors。擷取原文句、詞位、詞元及標記，含不同方言、時期，限非商業使用。')
 }
-PRIVATE=()
+PRIVATE=('mw','ud','nom')
 def source_ids(research=False):
  return [k for k in S if (research or k not in PRIVATE) and dbfile(k,k in PRIVATE).exists()]
 def access(key):

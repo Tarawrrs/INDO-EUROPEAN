@@ -111,7 +111,7 @@ async function load(){
   ed=info.private?'study':'open';
   $('#edition').value=ed;
   $('#edition option[value="study"]').disabled=!info.studyAvailable;
-  $('#foot').textContent=(ed==='study'?'本機研究版':'公開候選版')+'　·　'+Object.keys(info.sources).length+' 份來源';
+  $('#foot').textContent=(ed==='study'?'非商業版':'公開候選版')+'　·　'+Object.keys(info.sources).length+' 份來源';
  }
  $('nav a.on')?.classList.remove('on');
  $('nav a[href="#'+route+'"]')?.classList.add('on');
@@ -509,7 +509,7 @@ function drawRoots(n=0){
 function evidence(){
  const ids=Object.entries(info.sources),sum=k=>ids.reduce((n,[,v])=>n+(v[5][k]||0),0),coverage=info.coverage;
  const edTitle=$('#edition option:checked').textContent;
- $('#view').innerHTML=heading('資料與覆蓋',ed==='study'?'本機研究版含非商業或再散布條款待確認模組（共 '+ids.length+' 份來源），僅供本機研究，不可直接公開發布。':'公開候選版已隔離研究限定模組（共 '+ids.length+' 份來源），未收 MW 本機全文；公開前仍須履行署名與同授權義務。')+
+ $('#view').innerHTML=heading('資料與覆蓋',ed==='study'?'非商業版另含 MW、MW 名詞詞幹及 UD 希臘語料（共 '+ids.length+' 份來源），請依各層條款署名、限非商業使用及相同方式分享。':'公開候選版已隔離研究限定模組（共 '+ids.length+' 份來源），未收 MW 本機全文；公開前仍須履行署名與同授權義務。')+
  `<section class="section-block"><div class="between"><h2>${E(edTitle)}</h2><span class="badge ${ed==='study'?'badge-warn':'badge-cognate'}">${ids.length} 份來源</span></div>
  <div class="ledger-metrics">${[['head','詞條記錄'],['form','形態分析'],['ex','語料詞位'],['kin','詞族記錄']].map(([k,t])=>`<div><div class="counter">${fmt(sum(k))}</div><small>${t}</small></div>`).join('')}</div>
  <p>以下按詞頭原拼去重，計算能接至至少一筆形態分析的交集；未扣除不變詞，亦不預設同形異義已全數分開。</p>

@@ -147,3 +147,17 @@ Dickinson College Commentaries, Christopher Francese and team. [Greek Core Vocab
 - Both Perseus texts are reformatted and indexed. Offer any corrections to the Perseus Digital Library. The Greek data in [UniMorph grc](https://github.com/unimorph/grc) credit Wikipedia as their source. See the individual source entries above.
 - Sanskrit Heritage SL morph © Gérard Huet 1994–2026. The resource and its use are covered by the [LGPLLR](LGPLLR.pdf). The modified SQLite resource is supplied under that license at no charge. This distribution permits modification for users’ own use and reverse engineering for debugging such modifications. See the included XML and rebuild instructions above. No warranties are provided. The resource is independently replaceable.
 - 各資料檔、原文、轉寫及索引按其材料所屬條款分別提供。程式、編者的獨立作品與資料集沒有共同的開源授權。附件各自保留原授權與免責條款。
+
+## 附加資料　僅限非商業使用
+
+### MW 與名詞詞幹
+
+Monier-Williams, Monier. *A Sanskrit-English dictionary*, Oxford, Clarendon Press, 1899. XML edition, 30 June 2014. Edited by Jim Funderburk, Thomas Malten and Peter M. Scharf. The Sanskrit Library, Providence, RI and Institut für Südasien- und Südostasienstudien (SASOA), Köln. Copyright © 2014 The Sanskrit Library and Thomas Malten. [Cologne Digital Sanskrit Lexicon](https://www.sanskrit-lexicon.uni-koeln.de/scans/MWScan/2020/web/webtc/download.html). Complete contributor credits, funders and notices are preserved in [MW-header.xml](MW-header.xml).
+
+The derived dictionary tables, transliterations, XML record extracts and search indexes in mw.db and mw.lex and the MW-derived nominal stem layer nom.db are supplied under [CC BY-NC-SA 3.0 Unported](https://creativecommons.org/licenses/by-nc-sa/3.0/legalcode.en). The nominal input is nominal-stems.csv from [Sanskrit Data](https://github.com/sanskrit/data/tree/e9a6e464dcac2e1f65e8ec97ce312e480741d2b7/monier-williams), based on the 2015-04-08 download. See [MW-stems.txt](MW-stems.txt). Gender and stems were transformed with Vidyut into generated forms. Forms are not assertions of attestation. MW-derived lookup keys in the noncommercial index retain the same terms.
+
+### UD Ancient Greek Perseus
+
+Universal Dependencies contributors, Giuseppe G. A. Celano and Daniel Zeman. [UD Ancient Greek Perseus](https://github.com/UniversalDependencies/UD_Ancient_Greek-Perseus/tree/b4bac91d2e3ab80cf7ba8c117d35c1656b345086), derived from the [Ancient Greek and Latin Dependency Treebank 2.1](https://github.com/PerseusDL/treebank_data/tree/master/v2.1/Greek). See [original credits](UD-README.md) and [license](UD-license.txt). The sentence and token extracts with normalized morphology in ud.db are supplied under [CC BY-NC-SA 2.5 Generic](https://creativecommons.org/licenses/by-nc-sa/2.5/legalcode.en).
+
+以上非商業資料及其改作須保留作者、連結、變更說明與各層相同方式分享條款。其餘獨立資料的授權沒有改變。未收錄 Eulexis 的 analyses_gr.txt 及其分析。內容僅供參考，原作者與各機構並未背書。

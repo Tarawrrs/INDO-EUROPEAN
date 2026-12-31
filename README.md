@@ -2,21 +2,36 @@
 
 從課文裡的一個詞形出發，查它的詞頭、義項與變化表，再並排讀另一種語言的對應形式。希臘語主表以 Attic 為先，梵語以古典梵語為先，另列吠陀語等時期的材料。繁體中文導讀保留英文文法術語、希臘文重音、IAST 和天城文。
 
-**[下載完整本機版](https://github.com/Tarawrrs/INDO-EUROPEAN/releases/latest)** · [資料來源與授權](data/legal/NOTICE.md) · [查詞測試](data/open/lookups.json)
+## 下載 v1.0.0
 
-[各辭典授權與大型資料下載方式](RIGHTS.md)
+選一個版本，解壓後即可在電腦上查詢。兩個版本都採用同一套介面。**個人非商業學習建議選 NC22**，可查 Monier-Williams 原文。無須同時下載兩包。
+
+| 版本 | 收錄內容 | 解壓後空間 |
+| --- | --- | --- |
+| [NC22 非商業版](https://github.com/Tarawrrs/INDO-EUROPEAN/releases/download/v1.0.0/INDO-EUROPEAN-NC22-v1.0.0.zip) | 基礎版全套，另有 MW 286,525 筆、MW 名詞詞幹推算和 UD 古希臘語料。共 23,333,263 筆形態分析 | 4.3 GiB |
+| [Base19 基礎版](https://github.com/Tarawrrs/INDO-EUROPEAN/releases/download/v1.0.0/INDO-EUROPEAN-Base19-v1.0.0.zip) | LSJ、DCS、梵語形態、詞族、語料等 19 個資料層。共 16,173,444 筆形態分析 | 3.2 GiB |
+
+[所有附件與 SHA256SUMS](https://github.com/Tarawrrs/INDO-EUROPEAN/releases/tag/v1.0.0) · [各辭典授權與資料分層](RIGHTS.md) · [完整署名](data/legal/NOTICE.md)
 
 ## 開始使用
 
-1. 從 Releases 下載名稱以 `INDO-EUROPEAN-Base19-v` 開頭的 ZIP。解壓縮後約需 3.2 GiB。GitHub 自動產生的 Source code 和一般 git clone 只有程式與統計，沒有大型 SQLite 資料庫。
-2. 使用 Python 3.10 以上，SQLite 須支援 FTS5 及 JSON。無須另裝 Python 套件。macOS 可以雙擊「開啟公開候選版.command」。也可以在含有 `serve.py` 的目錄執行下列指令。Windows 可將 `python3` 改為 `py -3`。
-3. 保留終端機視窗。若瀏覽器未自動開啟，請開啟終端機顯示的網址。按 Ctrl+C 關閉服務。
+解壓後在 macOS 雙擊「開啟非商業版.command」或「開啟公開候選版.command」。也可以在解壓後包含 serve.py 的資料夾開啟終端機。請用 Python 3.10 以上及支援 FTS5、JSON 的 SQLite，無須另裝套件。Windows 可將 python3 換成 py -3。
+
+**NC22**
+
+```sh
+python3 serve.py --port 8796 --open
+```
+
+**Base19**
 
 ```sh
 python3 serve.py --public-only --port 8794 --open
 ```
 
-查詢服務只監聽本機，查詞無須連網或 API 金鑰。點選外部書證才會開啟來源網站。根目錄的 `index.html` 為離線驗收報告。開發者可將完整下載包內的 `data/open/*.db` 和 `data/open/*.lex` 複製到相同版本的原始碼目錄下對應位置，再執行上述指令。
+保留終端機視窗，若未開啟查詢頁，請開啟指令顯示的網址。按 Ctrl+C 可關閉服務。查詞只在本機進行，無須 API 金鑰。點選外部文獻才會前往來源網站。
+
+GitHub 自動產生的 Source code 與一般 git clone 不含大型 SQLite 資料表。開發時可把相同版本 ZIP 內的 data 目錄複製到一份乾淨的原始碼副本。若只需基礎版，請勿混入非商業版的 data/study。根目錄 index.html 是 19 層基礎版的靜態驗收報告，兩版的實際數字在應用程式「資料與覆蓋」頁。
 
 ## 試讀
 
@@ -32,7 +47,7 @@ python3 serve.py --public-only --port 8794 --open
 
 ## 收錄範圍
 
-本版有 19 個資料來源，含 LSJ（117,214 筆）、DCS（180,279 筆）、2,229 筆梵語根號及 79 個文法術語對照項。各書的記錄數含同拼條目。研究版的 Monier-Williams 科隆電子版未包含在下載包。
+兩版皆含 LSJ（117,214 筆）、DCS（180,279 筆）、2,229 筆梵語根號及 79 個文法術語對照項。各書的記錄數含同拼條目。未納入 Eulexis 詞形分析或其衍生索引，少數希臘屈折形需要改查詞頭。NC22 的新增資料須遵守各自的非商業、署名及相同方式分享條款。
 
 「資料與覆蓋」可按書目、欄位與缺項抽查。語料例證、規則推算、跨期形式與待考重建各有標示。並排有時只表示構詞法或句法功能相近。閱讀歷史語言學分析時請核對各項證據。
 
