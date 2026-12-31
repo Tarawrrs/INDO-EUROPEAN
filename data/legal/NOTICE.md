@@ -139,3 +139,11 @@ Dickinson College Commentaries, Christopher Francese and team. [Greek Core Vocab
 ## 文法與重建參考
 
 [Smyth, Greek Grammar, Part II](https://grammars.alpheios.net/smyth/xhtml/body.1_div1.2.html) 和 [Whitney, Sanskrit Grammar](https://en.wikisource.org/wiki/Sanskrit_Grammar_(Whitney)) 供格位與規則核查。[Lundquist & Yates (2018), The Morphology of Proto-Indo-European](https://adyates.com/wp-content/uploads/2025/09/lundquistyates2018morph.pdf) 供獨立祖形及形態比較，詳見每格的頁次。教學說明連回[使用者指定影片](https://www.youtube.com/watch?v=m-qr4a-m8CM&t=955s)。只保存網址、時點和新撰說明。
+
+## 授權附件與改作註記
+
+- Xenophon, *Anabasis*, ed. E. C. Marchant, *Opera Omnia* (Oxford, Clarendon Press, 1904). [Perseus Digital Library](https://www.perseus.tufts.edu/), Tufts University, [Greek text](https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0032/tlg006/tlg0032.tlg006.perseus-grc1.xml). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Plato, *Apology*, ed. John Burnet, *Platonis Opera* (Oxford, Clarendon Press, 1905). [Perseus Digital Library](https://www.perseus.tufts.edu/), Tufts University, [Greek text](https://github.com/PerseusDL/canonical-greekLit/blob/master/data/tlg0059/tlg002/tlg0059.tlg002.perseus-grc2.xml). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Both Perseus texts are reformatted and indexed. Offer any corrections to the Perseus Digital Library. The Greek data in [UniMorph grc](https://github.com/unimorph/grc) credit Wikipedia as their source. See the individual source entries above.
+- Sanskrit Heritage SL morph © Gérard Huet 1994–2026. The resource and its use are covered by the [LGPLLR](LGPLLR.pdf). The modified SQLite resource is supplied under that license at no charge. This distribution permits modification for users’ own use and reverse engineering for debugging such modifications. See the included XML and rebuild instructions above. No warranties are provided. The resource is independently replaceable.
+- 各資料檔、原文、轉寫及索引按其材料所屬條款分別提供。程式、編者的獨立作品與資料集沒有共同的開源授權。附件各自保留原授權與免責條款。

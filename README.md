@@ -4,9 +4,11 @@
 
 **[下載完整本機版](https://github.com/Tarawrrs/INDO-EUROPEAN/releases/latest)** · [資料來源與授權](data/legal/NOTICE.md) · [查詞測試](data/open/lookups.json)
 
+[各辭典授權與大型資料下載方式](RIGHTS.md)
+
 ## 開始使用
 
-1. 從 Releases 下載名稱以 `INDO-EUROPEAN-v` 開頭的 ZIP。解壓縮後約需 3.2 GiB。GitHub 自動產生的 Source code 和一般 git clone 只有程式與統計，沒有大型 SQLite 資料庫。
+1. 從 Releases 下載名稱以 `INDO-EUROPEAN-Base19-v` 開頭的 ZIP。解壓縮後約需 3.2 GiB。GitHub 自動產生的 Source code 和一般 git clone 只有程式與統計，沒有大型 SQLite 資料庫。
 2. 使用 Python 3.10 以上，SQLite 須支援 FTS5 及 JSON。無須另裝 Python 套件。macOS 可以雙擊「開啟公開候選版.command」。也可以在含有 `serve.py` 的目錄執行下列指令。Windows 可將 `python3` 改為 `py -3`。
 3. 保留終端機視窗。若瀏覽器未自動開啟，請開啟終端機顯示的網址。按 Ctrl+C 關閉服務。
 
@@ -35,3 +37,6 @@ python3 serve.py --public-only --port 8794 --open
 「資料與覆蓋」可按書目、欄位與缺項抽查。語料例證、規則推算、跨期形式與待考重建各有標示。並排有時只表示構詞法或句法功能相近。閱讀歷史語言學分析時請核對各項證據。
 
 字典、語料、字型與其他第三方資料保留各自授權、署名及隨附檔案，詳見 [NOTICE](data/legal/NOTICE.md)。Sanskrit Heritage 的原始 XML 與轉換工具一併附在 `data/legal/`。
+
+
+**Sanskrit Heritage © Gérard Huet 1994–2026**　此資源與使用依 [LGPLLR](data/legal/LGPLLR.pdf) 提供。可為自身使用修改本套件及針對這些修改進行逆向除錯。可讀 XML、轉換程式與替換方法隨附。

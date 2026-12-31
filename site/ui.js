@@ -517,7 +517,7 @@ function evidence(){
  <p class="fine spacer">交集不代表整張範式齊備；希臘常規直說式無 1 雙故以 8 格計，Ζεύς 與 πολύς 保留已知缺格基準。</p></section>
  ${bookStats()}
  ${info.checks?'<section class="section-block"><details class="info"><summary>逐類範式驗收（'+info.checks.length+' 張表）</summary><div class="spacer">'+grid(['類型','例詞','系統','有形／預期','來源','備註'],info.checks.map(([c,q,t,x,id,n])=>[E(c),jump(q),E(t),E(x),E(src(id)),E(n)]))+'</div></details></section>':''}
- <section class="section-block"><h2>來源與授權清單</h2>
+ <section class="section-block"><h2>來源與授權清單</h2><p>Sanskrit Heritage © Gérard Huet 1994–2026　<a href="/licences/LGPLLR.pdf">LGPLLR 與使用條款</a> · <a href="/licences/NOTICE.md">全部來源、署名與修改說明</a></p>
  ${grid(['模組','授權','詞條','形態分析','表面形','語料詞位','詞族'],ids.map(([id,[l,n,lic,u,desc,v]])=>[source(id),E(lic),...[v.head,v.form,v.surfaces,v.ex,v.kin].map(fmt)]))}
  <div class="spacer">${ids.map(([id,[l,n,lic,u,desc]])=>`<div class="entry"><strong>${source(id)}</strong>　<span class="badge">${E(lic)}</span><p class="fine">${E(desc)}</p></div>`).join('')}</div>
  <div class="tags gap">${['NOTICE.md','SL_morph.xml.gz','SL_morph_dtd.txt','Heritage.py','slp_core.py','restore.py','LGPLLR.pdf','Vidyut.txt','Sandhi.txt','GreekInflexion.txt','LSJ.txt','Gentium.txt','Nagari.txt'].map(x=>ext('/licences/'+x,x.split('.')[0])).join(' ')} ${ext('https://en.wiktionary.org/wiki/Wiktionary:Copyrights','Wiktionary')} ${ext('https://creativecommons.org/licenses/by-sa/4.0/','BY-SA 4.0')} ${ext('https://creativecommons.org/licenses/by-sa/3.0/','BY-SA 3.0')} ${ext('https://creativecommons.org/licenses/by/4.0/','BY 4.0')}</div><p class="fine spacer">所有查詢皆在本機執行；僅點擊外部出處時才會開啟原站。</p></section>`
