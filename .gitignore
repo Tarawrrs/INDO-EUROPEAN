@@ -1,0 +1,9 @@
+*.db
+*.lex
+__pycache__/
+*.pyc
+*.zip
+.DS_Store
+.venv/
+raw/
+data/study/

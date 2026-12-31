@@ -1,0 +1,14 @@
+{
+ "aligned": 474,
+ "movable": 1,
+ "tables": 190,
+ "complete": 188,
+ "expected": 2256,
+ "covered": 2241,
+ "form": 16173444,
+ "head": 370622,
+ "ex": 5968199,
+ "kin": 10690,
+ "first": 35,
+ "lookups": 35
+}
