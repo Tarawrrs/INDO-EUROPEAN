@@ -2,6 +2,12 @@
 
 從課文裡的一個詞形出發，查它的詞頭、義項與變化表，再並排讀另一種語言的對應形式。希臘語主表以 Attic 為先，梵語以古典梵語為先，另列吠陀語等時期的材料。繁體中文導讀保留英文文法術語、希臘文重音、IAST 和天城文。
 
+## [線上查詞 · NC22](https://indo-european.ex-libris.workers.dev/)
+
+開啟即用，預設為 22 層非商業版。可以從 [ἔλαβον](https://indo-european.ex-libris.workers.dev/#study?q=ἔλαβον)、[ददाति](https://indo-european.ex-libris.workers.dev/#study?q=ददाति)、[MW 的 dā](https://indo-european.ex-libris.workers.dev/#dictionary?book=mw&h=dā) 或 [資料與覆蓋](https://indo-european.ex-libris.workers.dev/#evidence) 開始。
+
+網站按需載入壓縮索引，詞形分析與全文比對在瀏覽器內完成。查詢文字會留在網址的 # 片段，分享連結時請留意。提供檔案的 Cloudflare 會收到連線資訊和使用的分片路徑。需要完全離線時請使用下方下載版。[網頁版建置、測試與檢索差異](web/README.md)
+
 ## 下載 v1.0.0
 
 選一個版本，解壓後即可在電腦上查詢。兩個版本都採用同一套介面。**個人非商業學習建議選 NC22**，可查 Monier-Williams 原文。無須同時下載兩包。
