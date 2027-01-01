@@ -81,6 +81,13 @@ def hot():
    for l in ['gr','sa']:
     stream('v'+tag+l,db.execute("select h,json_array(h,json(data)) from verb where lang=? order by h,rank desc,code",(l,)),350000)
 def finish():
+ # Ship only the evidence permitted by the selected edition.
+ sys.path.insert(0, str(repo/'tools'))
+ from rootaudit import audit
+ for tag in ['open','study']:
+  guide=audit(src/'data',tag=='study')
+  assert len(guide['rows'])==2229
+  save('guide'+tag,guide)
  ix={f.stem:json.loads(f.read_text()) for f in root.glob('*.idx')}
  count=lambda *names:sum(sum(n for k,n in ix[name]) for name in names)
  assert count('agr','asa','apie')==23333263+657147
@@ -122,6 +129,8 @@ def finish():
  page.write_text(re.sub(r'((?:href|src)=")([a-z]+\.(?:css|js))"',version,page.read_text()))
  shutil.copyfile(repo/'web/engine.js',out/'engine.js')
  shutil.copyfile(repo/'web/_headers',out/'_headers')
+ import subprocess
+ subprocess.run(['node',repo/'web/quick.cjs',out],check=True)
  files=[f for f in out.rglob('*') if f.is_file()]
  print('assets',len(files),'bytes',sum(f.stat().st_size for f in files))
  assert len(files)<20000 and max(f.stat().st_size for f in files)<25*1024**2

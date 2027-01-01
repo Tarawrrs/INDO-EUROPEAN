@@ -39,12 +39,19 @@ function localLink(page,params,title,cls=''){
 function arrowLink(k,id,label){return localLink('dictionary',{book:k,id},label)}
 function getbook(l){return l==='gr'?'lsj':info.private?'mw':'dc'}
 function bookHead(book,h){
- if(book==='mw'&&h==='pracch')return 'prach';
- if(book==='dc'&&h==='prach')return 'pracch';
+ const aliases=info?.rootAudit?.aliases||{prach:'pracch'};
+ const alt=Object.keys(aliases).find(key=>aliases[key]===h);
+ if(book==='mw'&&alt)return alt;
+ if(book==='dc'){
+  const canonical=aliases[h]||h;
+  const row=info?.rootAudit?.rows.find(r=>r[0]===canonical);
+  if(row?.[5]&&!(row[3]&1)&&alt)return alt;
+  if(row?.[3]&1||h==='prach')return canonical
+ }
  return h
 }
 function readWord(h,l,word=h,code='',label=h){
- if(h==='prach'&&l==='sa'&&word===h)h='pracch';
+ if(l==='sa'&&word===h)h=info?.rootAudit?.aliases?.[h]||h;
  return localLink(ed,{q:word,l,h,code},label,'lookupLink')
 }
 
@@ -507,11 +514,14 @@ function spellingChoices(a,hit){
   return `<button type="button" data-hit="${hits.indexOf(hit)}" data-spelling="${E(w)}" aria-pressed="${k===current}" class="${k===current?'root-active':''}">${E(w)}${desc?' · '+E(desc):''}</button>`
  }).join('')}</div>`
 }
+function relatedHeads(a){
+ const related=backLinks.filter(([h])=>h!==a.h);
+ return related.length?'<div class="fine spacer">也見於：'+related.map(([h,c,q])=>readWord(h,a.l,q,c,h+' '+c)).join('　')+'</div>':''
+}
 function summaryBox(){
  const a=panels[originalSide];if(!a||a.l==='pie')return '';
  const b=a.groups[a.i],g=a.l==='gr',hit=hits.find(x=>x[0]===a.l&&x[1]===a.h);
  const r=a.verbs?.[0];
- const related=backLinks.filter(([h])=>h!==a.h);
  const rootChips=!g&&r&&a.verbs.length>1?`<div class="rootchip"><span class="rootchip-label">同拼詞根：</span>${a.verbs.slice().sort((x,y)=>Number(y.code===b?.code)-Number(x.code===b?.code)).map(v=>{
   const isAct=v.code===b?.code;
   const sg=sideGloss[v.code]?sideGloss[v.code].split('、')[0]:'';
@@ -524,9 +534,9 @@ function summaryBox(){
  const more=spellings||rootChips?`<details class="variants"><summary>${spellings?'相近拼法':'同拼詞根'}</summary>${spellings}${rootChips}</details>`:'';
  return `<section class="summarycard" aria-label="詞條摘要">
   <div id="summaryParse" aria-live="polite">${parseZoneHTML()}</div>
-  ${a.l==='sa'&&['pracch','prach','praś','pṛcchati'].includes(a.h)?askGuide(a.h):''}
+  ${a.l==='sa'?rootGuide(a.h,b?.code):''}
   ${inlineSplits}
-  ${related.length?'<div class="fine spacer">也見於：'+related.map(([h,c,q])=>readWord(h,a.l,q,c,h+' '+c)).join('　')+'</div>':''}
+  <div id="related-heads">${relatedHeads(a)}</div>
   <div class="reading-tools">${more}</div>
  </section>`
 }

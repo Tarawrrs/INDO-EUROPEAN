@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/'tools'))
 from service import Reader
-import books
+import books,rootaudit
 from urllib.parse import parse_qs,urlparse
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 SITE=ROOT/'site'
@@ -41,7 +41,7 @@ class App(BaseHTTPRequestHandler):
   r=Reader(private)
   try:
    if p=='/api/info':
-    out=r.info();out['books']=books.stats(private);out['studyAvailable']=self.server.study
+    out=r.info();out['rootAudit']=rootaudit.audit(ROOT/'data',private);out['books']=books.stats(private);out['studyAvailable']=self.server.study
     with books.connect(books.home(private)/'verbs.lex') as db:out['glossPairs']=db.execute('select zh,en from dcc').fetchall()
     f=ROOT/'data'/('study' if private else 'open')/'coverage.json'
     if f.exists():out['coverage']=json.loads(f.read_text())

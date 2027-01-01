@@ -9,6 +9,15 @@
   font-display: swap;
 }
 
+/* Polytonic letters, vowel length, stacked marks and PIE subscripts in
+   otherwise system-sans text. Use one face for whole lexical fields. */
+@font-face {
+  font-family: Philology;
+  src: url(gentium.ttf);
+  font-display: swap;
+  unicode-range: U+0100-024F, U+0250-036F, U+0370-03FF, U+1E00-1FFF, U+2070-209F;
+}
+
 :root {
   --paper:#fff;
   --sheet:#fff;
@@ -32,7 +41,7 @@
   --pie-ink:#423b70;
   --main:var(--accent);
   --ser: Gentium, Nagari, "Songti TC", "Noto Serif TC", "PMingLiU", Georgia, serif;
-  --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Nagari, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --body: Philology, -apple-system, BlinkMacSystemFont, "Segoe UI", Nagari, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   color: var(--ink);
@@ -163,9 +172,9 @@ details[open]:is(#preferences,.word-notes,.reading-tools details,.relation detai
 .search:focus-within { outline:3px solid #9ac5f1; outline-offset:2px; }
 .search input { min-width:0; flex:1; border:0; padding:0 20px; height:100%; font:30px/1.3 var(--ser); background:none; }
 .search input:focus-visible { outline:none; }
-.search input::placeholder { font:17px/1.5 var(--body); }
+.search input::placeholder { font:18px/1.55 var(--ser); }
 .search select { border:0; height:36px; font-size:15px; font-weight:500; background:none; padding:0 7px; margin-right:8px; }
-#q { border-left:1px solid var(--rule); height:65%; border-radius:0; }
+#q { border-left:1px solid var(--rule); height:80%; border-radius:0; }
 .search button { gap:10px; justify-content:center; }
 .search .primary { height:calc(100% + 2px); margin-right:-1px; border-radius:0 5px 5px 0; padding-inline:32px; font-size:18px; }
 .search .primary svg { width:25px; height:25px; }
@@ -404,7 +413,19 @@ h3 { font: 600 17.5px/1.4 var(--ser); color: var(--ink); }
 .relation-line strong { background:none; font-size:16px; }
 .relation-line .linkword { font-size:22px; border:none; }
 .relation-line>div { margin-left:auto; gap:0 20px; flex-wrap:wrap; font-size:14px; }
-.relation details[open] { width:100%; }
+/* Only the panel takes a new flex line. Header widths never depend on open state. */
+.relation .evidence-toggle { flex:none; white-space:nowrap; font-weight:600; font-size:14px; min-height:40px; }
+.evidence-toggle::after { content:""; display:inline-block; width:7px; height:7px; margin-inline:9px 3px;
+ border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-3px) rotate(45deg); }
+.evidence-toggle[aria-expanded=true]::after { transform:translateY(1px) rotate(225deg); }
+#pair-evidence { order:2; flex:0 0 100%; min-width:0; padding:12px 0 4px; border-top:1px solid var(--rule); }
+.relation .evidence-scale,.pair-head .evidence-scale { display:inline-flex; align-items:center; gap:5px; color:var(--ink-2); white-space:nowrap; font-size:14px; }
+.ticks { display:inline-flex; gap:2px; align-items:center; color:var(--accent); margin-right:2px; }
+.ticks i { width:7px; height:11px; border:1px solid currentColor; border-radius:1px; }
+.ticks i.filled { background:currentColor; }
+.level-C .ticks,.level-D .ticks,.level-P .ticks { color:var(--ochre); }
+.level-P .ticks { width:18px; height:8px; border-block:2px solid currentColor; }
+@media (forced-colors:active){ .ticks i.filled { background:CanvasText; forced-color-adjust:none; } }
 .relation p { max-width:75ch; padding:8px 0; }
 .relation .tags:empty { display:none; }
 .folio-top { justify-content:space-between; gap:6px 12px; flex-wrap:wrap; }
@@ -871,6 +892,7 @@ footer.colophon {
  .relation { margin:0 calc(-1 * var(--gutter)) 18px; padding:7px var(--gutter); gap:0 12px; font-size:14px; }
  .relation-line { display:contents; }
  .relation-line>div { order:1; margin:0; }
+ .relation .evidence-toggle { order:1; margin-inline-start:auto; }
  .relation-line strong { font-size:15px; }
  .relation button { min-height:36px; }
  .folio-top h2 { font-size:18px; gap:0 10px; }

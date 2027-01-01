@@ -139,6 +139,14 @@ function citeRow(r,showNote=true){
  ${grade==='P'?'<p class="fine">只比較表列現象。例詞組合由編者選配，詞源另判。</p>':kind==='lit'?'<p class="fine">星號為編者對讀標目。原書的拼法、層次和分析可能不同。</p>':''}
  </div>`
 }
+// The four steps are editorial categories, never a probability. Formation
+// parallels are on a different axis, so P has an unscaled pair of strokes.
+function evidenceScale(grade){
+ if(!Object.hasOwn(gradeNames,grade))return '';
+ const level='DCBA'.indexOf(grade)+1;
+ const ticks=level?[1,2,3,4].map(i=>'<i'+(i<=level?' class="filled"':'')+'></i>').join(''):'';
+ return '<span class="grade evidence-scale level-'+grade+'"><span aria-hidden="true" class="ticks">'+ticks+'</span><b>'+grade+'</b> · '+(level?gradeNames[grade]:'不評同源')+'</span>'
+}
 function evidenceKey(){
  return `<details class="info"><summary>如何讀證據等級</summary>
  <p>等級只評所述關係。詞形分析、年代、整張範式和精確祖形須各自核對。</p>
@@ -154,7 +162,7 @@ function pairCard(r){
  const [p,g,s,la,gl,,,,,,grade]=r;
  return `<article class="pair-row"><div class="pair-head">
  <b>${pairLink(r,g)} <span>·</span> ${pairLink(r,s,'sa')}</b>
- <span>${E(gl)}</span><span class="grade">${grade} · ${gradeNames[grade]}</span></div>
+ <span>${E(gl)}</span>${evidenceScale(grade)}</div>
  <div class="tags">${p?jump(p,p,'pie'):''}${la?'<span>Lat. '+E(la)+'</span>':''}${pairLink(r)}</div>
  <details><summary>對照說明與依據</summary>${citeRow(r)}</details></article>`
 }
@@ -222,6 +230,42 @@ function formationsPage(){
  <p class="lex">${E(gg.join(' · '))}　/　${E(ss.join(' · '))}</p></details>`).join('')}</section>`
 }
 
+function rootGuide(head,code=''){
+ if(head==='pracch'||head==='prach')return askGuide(head);
+ const audit=info.rootAudit;
+ if(!audit)return '';
+ const canonical=audit.aliases[head]||head;
+ const rows=audit.rows.filter(r=>r[0]===canonical&&(!code||r[1]===code)||r[4].some(x=>x[0]===head));
+ const notes=rows.flatMap(([h,c,w,mask,refs,dcAlt])=>{
+  const alt=Object.keys(audit.aliases).find(k=>audit.aliases[k]===h);
+  if(!refs.length&&!alt)return [];
+  const links=refs.map(([k,n,f])=>localLink('dictionary',{book:'mw',h:k},'MW '+k+' · L '+n)+' → <span class="lex">'+E(f)+'</span>');
+  if(dcAlt&&alt)links.push(localLink('dictionary',{book:'dc',h:alt},'DCS '+alt));
+  if(!links.length&&alt)links.push(E(alt));
+  return ['<div>'+readWord(h,'sa',h,c,'√'+h+' · '+c)+'　'+links.join(' · ')+'</div>']
+ });
+ if(!notes.length)return '';
+ return `<div class="ask-guide"><details><summary>為什麼查到不同拼法</summary>
+  ${notes.join('')}<p>${info.private?'MW 的動詞類與現在式例形均相合。這是查表線索，同形的義項和根號仍須分辨。':'辭典和動詞根索引可採不同拼法。請按根號核對義項。'}</p>
+  </details></div>`
+}
+function rootInventory(){
+ const audit=info.rootAudit;
+ if(!audit)return '';
+ const rows=audit.rows,n=rows.length,dc=rows.filter(r=>r[3]&1).length;
+ const summary=(label,list)=>`<details class="info"><summary>${label} · ${fmt(list.length)}</summary>
+ <div class="root-crosswalk">${list.map(([h,c,w,mask,refs])=>`<div>${readWord(h,'sa',h,c,'√'+h+' · '+c)}
+ <span class="lex">${E(w||'—')}</span>
+ ${mask&1?localLink('dictionary',{book:'dc',h},'DCS'):''}
+ ${mask&2?localLink('dictionary',{book:'mw',h},'MW'):''}
+ ${refs.map(([k,id,f])=>localLink('dictionary',{book:'mw',h:k},'MW '+k+' · L '+id+' · '+f)).join(' ')}</div>`).join('')}</div></details>`;
+ return `<section class="section-block"><h2>梵語詞根與辭典拼法</h2>
+ <p>依根號逐筆比對，拼法相同不保證同義。異拼候選限於詞尾 ch／cch 及第十類末尾 i 的差異，另核對 MW 的動詞類及現在式例形。</p>
+ <p>${fmt(n)} 個根號 · ${fmt(new Set(rows.map(r=>r[0])).size)} 種拼法　DCS ${fmt(dc)} / ${fmt(n)}${info.private?'　MW '+fmt(rows.filter(r=>r[3]&2).length)+' / '+fmt(n):''}</p>
+ ${summary('可用異拼查詞根',rows.filter(r=>Object.values(audit.aliases).includes(r[0])))}
+ ${info.private?summary('MW 異拼線索',rows.filter(r=>r[4].length))+summary('MW 未見同拼詞頭',rows.filter(r=>!(r[3]&2))):''}
+ ${summary('DCS 未見同拼詞頭',rows.filter(r=>!(r[3]&1)))}</section>`
+}
 function askGuide(head){
  const reading=head==='pracch';
  return `<div class="ask-guide"><span>詢問</span> · ${info.private?localLink('dictionary',{book:'mw',h:'prach'},'MW prach · L 130824')+' · ':''}${reading?'√pracch · 06.0149':readWord('pracch','sa','pracch','06.0149','√pracch · 06.0149')} → ${jump('pṛcchati','pṛcchati','sa')}
@@ -231,9 +275,9 @@ function askGuide(head){
  </details><span class="ask-meaning"><span>希臘語問義可查</span> ${jump('ἐρωτάω')}、${jump('ἔρομαι')}</span></div>`
 }
 function comparisonGuide(h,l){
- if(l==='sa'&&['prach','pracch'].includes(h))return askGuide(h);
+ const guide=l==='sa'?rootGuide(h):'';
  const rows=linksFor(l,h).filter(x=>x[0]);
- return rows.length?`<div class="pair-nav"><span>詞源對照</span>${rows.map(r=>pairLink(r,(l==='sa'?r[1]:r[2])+' · '+r[10],l)).join(' ')}${atlasTab('',h)}</div>`:''
+ return guide+(rows.length?`<div class="pair-nav"><span>詞源對照</span>${rows.map(r=>pairLink(r,(l==='sa'?r[1]:r[2])+' · '+r[10],l)).join(' ')}${atlasTab('',h)}</div>`:'')
 }
 
 function familyRefs(p,[h,desc,refs],l){

@@ -4,6 +4,7 @@ if(typeof importScripts==='function')importScripts('/roman.js'+self.location.sea
 // archives are fetched. In-flight reads share a promise and the cache is bounded.
 const cache=new Map(), unique=a=>[...new Set(a)], all=a=>Promise.all(a);
 let R,I;
+const editions=new Map();
 async function read(name) {
  for(let attempt=0;attempt<3;attempt++){
   try{
@@ -36,7 +37,19 @@ async function rows(t,key,prefix=false){
  for(let n=page(t,key);n<list.length;n++){
   ns.push(n);if(list[n][0]>(prefix?key+'\u{10ffff}':key))break
  }
- return (await all(ns.map(n=>get(t+n)))).flat().filter(v=>prefix?v[0].startsWith(key):v[0]===key)
+ // The blocks are sorted. Inspect only the matching slice and never
+ // flatten an entire 650 KB block for each spelling in a Roman query.
+ const out=[];
+ for(const block of await all(ns.map(n=>get(t+n)))){
+  let lo=0,hi=block.length;
+  while(lo<hi){const m=(lo+hi)>>1;if(block[m][0]<key)lo=m+1;else hi=m}
+  for(let i=lo;i<block.length;i++){
+   const row=block[i];
+   if(prefix?!row[0].startsWith(key):row[0]!==key)break;
+   out.push(row)
+  }
+ }
+ return out
 }
 const nfc=x=>x.normalize(),nfd=x=>x.normalize('NFD');
 const plain=x=>nfc(nfd(x).replace(/s\u0301/g,'ś').replace(/[\u0300-\u0302]/g,'')).replaceAll('r̥̄','ṝ').replaceAll('r̥','ṛ').replaceAll('l̥','ḷ').replaceAll('ṁ','ṃ');
@@ -119,12 +132,16 @@ async function relations(l,h,info){
  }
  return {b,families}
 }
-async function article({lang:l,h},ed,info){
+async function article({lang:l,h,quick=false},ed,info){
  if(!['pie','gr','sa'].includes(l)||!h)throw Error('Invalid article');
  if(l==='gr'&&h==='δίδωμι'||l==='sa'&&h==='dā')return (await get('start'+ed))[l==='gr'?1:2];
- const k=(await get('fast'+ed))[l+h];
+ const k=(editions.get(ed)?.fast||await get('fast'+ed))[l+h];
  if(Number.isInteger(k))return get('pref'+ed+k);
- const [data,ex,links,verbs]=await all([rows('a'+l,h),examples({lang:l,h},info,true),relations(l,h,info),l==='pie'?[]:rows('v'+ed+l,h)]);
+ // Keep Vedic forms in the table even when quotations are deferred.
+ const lite=quick&&l!=='pie';
+ const [data,ex,links,verbs]=await all([rows('a'+l,h),
+  lite?(l==='sa'?rows('xrv',h):Promise.resolve([])).then(rv=>({rv:rv.map(r=>['rv',r]),rows:[],count:{}})):examples({lang:l,h},info,true),
+  lite?{b:[],families:[],supplement:true}:relations(l,h,info),l==='pie'?[]:rows('v'+ed+l,h)]);
  const d=[],f=[],seen=new Set();
  for(const [,s,form,w,t,z,ref] of data){
   if(!info.sources[s])continue;
@@ -183,14 +200,14 @@ async function split(q,l,raw){
  }
  return out.slice(0,8)
 }
-async function search({q='',lang='auto',probe=false},ed,info,parts=true){
+async function search({q='',lang='auto',probe=false,quick=false},ed,info,parts=true){
  q=nfc(q.trim()).slice(0,160);
  const l=['sa','gr','pie'].includes(lang)?lang:/^\*|[₁₂₃ʰʷ]/.test(q)?'pie':/[\u0370-\u03ff\u1f00-\u1fff]/.test(q)?'gr':'sa';
  if(l==='gr'&&q==='δίδομεν')return (await get('start'+ed))[0];
  if(l==='gr'&&/^μεν[\s.…·,–—]+δε$/.test(fold(q)))return {...await search({q:'μέν'},ed,info),parts:[['μέν','δέ','呼應詞組 · 一方面…另一方面…']]};
  const raw=spell(q,l),key=fold(raw),hits=new Map(),needle=exact(raw,l);
  if(!key)return {hits:[],parts:[],lang:l,q:raw};
- const [cats,records,related,segments]=await all([rows('c'+l,key,!probe&&key.length>=3),rows('q'+l,key),l==='pie'||probe?[]:get('related'+ed+l),parts&&!probe?split(q,l,raw):[]]);
+ const [cats,records,related,segments]=await all([rows('c'+l,key,!probe&&!quick&&key.length>=3),rows('q'+l,key),l==='pie'||probe||quick?[]:get('related'+ed+l),parts&&!probe&&!quick?split(q,l,raw):[]]);
  function add(h,w,t,id,score,z){
   if(!h||!info.sources[id])return;
   if(!hits.has(h))hits.set(h,[l,h,-1000,'',[],[],l==='sa'?dev(h):'']);
@@ -222,9 +239,9 @@ async function search({q='',lang='auto',probe=false},ed,info,parts=true){
  }
  if(l==='sa'&&raw.endsWith('ṃ')&&parts){
   const alt=raw.slice(0,-1)+'m';
-  for(const [,h,score,,forms] of (await search({q:alt,lang:l},ed,info,false)).hits)if(score>=100)for(const [w,t,id] of forms)if(w===alt)add(h,w,t,id,score-3)
+  for(const [,h,score,,forms] of (await search({q:alt,lang:l,quick},ed,info,false)).hits)if(score>=100)for(const [w,t,id] of forms)if(w===alt)add(h,w,t,id,score-3)
  }
- if(!probe&&hits.size<5){
+ if(!quick&&!probe&&hits.size<5){
   const n={};
   // A one-letter prefix can have tens of thousands of descendants.
   // Keep suggestions local to the first matching directory block.
@@ -243,7 +260,7 @@ async function search({q='',lang='auto',probe=false},ed,info,parts=true){
  }
  const ranked=[...hits.values()].sort((a,b)=>b[2]-a[2]).slice(0,44);
  await all(ranked.map(async y=>{
-  const h=y[1],keyH=fold(h),g=(keyH===key||(!probe&&key.length>=3&&keyH.startsWith(key)))?cats:probe?[]:await rows('c'+l,keyH);
+  const h=y[1],keyH=fold(h),g=(keyH===key||(!probe&&!quick&&key.length>=3&&keyH.startsWith(key)))?cats:probe||quick?[]:await rows('c'+l,keyH);
   const prio=l==='gr'?['wg','lsj']:l==='sa'?['ws','dc','mw','vy','sh']:['ed','ie','wp'];
   for(let id of prio){const v=info.sources[id]&&g.find(a=>a[1]===id&&a[2]===h&&a[3]);if(v){y[3]=v[3];break}}
   const base=info.bridges.find(a=>a[{gr:0,sa:1,pie:2}[l]]===h)?.[3];if(base)y[3]=base+'　'+y[3];
@@ -251,7 +268,7 @@ async function search({q='',lang='auto',probe=false},ed,info,parts=true){
  }));
  if(l==='gr'&&R.dcc[raw]&&!hits.has(raw)){ranked.push([l,raw,98,R.dcc[raw][1],[],[],'']);ranked.sort((a,b)=>b[2]-a[2])}
  if(probe)return {hits:ranked,common:l==='gr'?ranked.filter(y=>R.dcc[y[1]]).map(y=>y[1]):[]};
- return {hits:ranked,parts:segments,lang:l,q:raw,related:related.filter(([k,h,,w])=>k===key&&h!==raw&&(l==='gr'?short(w)===short(raw):plain(w)===plain(raw))).slice(0,30).map(x=>x.slice(1))}
+ return {hits:ranked,parts:segments,lang:l,q:raw,related:relatedFor(related,key,raw,l)}
 }
 
 // Books use contiguous source IDs. The compact per-volume directory contains
@@ -361,14 +378,66 @@ async function verbs(o,ed){
  list.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  return {n:list.length,offset,limit:18,rows:list.slice(offset,offset+18).map(x=>x[2])}
 }
+function relatedFor(related,key,raw,l){
+ return related.filter(([k,h,,w])=>k===key&&h!==raw&&(l==='gr'?short(w)===short(raw):plain(w)===plain(raw))).slice(0,30).map(x=>x.slice(1))
+}
 async function api(name,o,ed){
- await ready();
- const info=await get('info'+ed);
- if(name==='info')return {...info,glossPairs:Object.values(R.dcc).map(v=>v.slice(1,3))};
+ if(!editions.has(ed)){
+  const readyTask=ready();
+  // One optional starter bundle, in parallel with the required directories.
+  // A missing bundle must never block a normal search.
+  const state={quick:null};
+  if(!o.building)get('quick'+ed).then(data=>{state.quick=data}).catch(()=>{});
+  const [info,rootAudit,fast]=await all([get('info'+ed),get('guide'+ed),get('fast'+ed),readyTask]);
+  editions.set(ed,Object.assign(state,{info,rootAudit,fast}))
+ }
+ const {info,rootAudit,quick:starter}=editions.get(ed);
+ if(name==='info')return {...info,rootAudit,glossPairs:Object.values(R.dcc).map(v=>v.slice(1,3))};
+ if(name==='supplement'){
+  const {lang:l,h}=o;
+  const [ex,kin]=await all([examples(o,info,true),relations(l,h,info)]);
+  return {count:ex.count,x:ex.rows,families:kin.families}
+ }
+ if(name==='related'){
+  const {lang:l,q}=o,raw=spell(q,l);
+  return l==='pie'?[]:relatedFor(await get('related'+ed+l),fold(raw),raw,l)
+ }
+ if(name==='split')return split(o.q,o.lang);
+
  if(name==='roots')return get('roots');
  if(name==='article')return article(o,ed,info);
  if(name==='examples')return examples(o,info);
- if(name==='search')return Roman.lookup(o,x=>search(x,ed,info));
+ if(name==='search'){
+  const quick=o.quick&&!/[\s’'᾽ʼ]/.test(o.q.trim())&&!/^\*/.test(o.q);
+  const key=(o.lang||'auto')+':'+o.q.trim().normalize();
+  if(quick&&starter&&Object.hasOwn(starter,key)){
+   const value=starter[key];
+   return typeof value==='string'?starter[value]:value
+  }
+  const result=await Roman.lookup({...o,quick},x=>search({...x,quick},ed,info),rootAudit.aliases);
+  if(!quick)return result;
+  if(!result.hits.length||result.hits[0][2]<14)return api(name,{...o,quick:false},ed);
+  if(result.lang==='gr')result.parts=await split(result.q,'gr');
+  // Fill glosses for non-headword hits on the choice screen. DCC
+  // already handles the core Greek verbs without a dictionary fetch.
+  const keys=new Map();
+  for(const y of result.hits.slice(0,12)){
+   if(y[3]||y[2]<14||y[2]<90&&y[5].every(id=>['dx','att','rv','pc','ud'].includes(id)))continue;
+   const [l,h]=y,k=fold(h);
+   if(!keys.has(l+k))keys.set(l+k,rows('c'+l,k));
+  }
+  await all(result.hits.slice(0,12).map(async y=>{
+   const [l,h]=y,block=keys.get(l+fold(h));
+   if(y[3]||!block)return;
+   const rows=await block;
+   for(const id of l==='gr'?['wg','lsj']:['ws','dc','mw','vy','sh']){
+    const hit=info.sources[id]&&rows.find(x=>x[1]===id&&x[2]===h&&x[3]);
+    if(hit){y[3]=hit[3];break}
+   }
+  }));
+  result.deferred=result.lang!=='pie';
+  return result
+ }
  if(name==='verbs')return verbs(o,ed);
  const allowed=Object.keys(info.books.books);
  if(o.book&&o.book!=='all'&&!allowed.includes(o.book))throw Error('Book unavailable');

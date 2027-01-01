@@ -19,6 +19,49 @@ async function main(){
   const get=(name,o={})=>worker.api(name,o,ed);
   ui.get=get;ui.meta=await get('info');ui.edition=ed;
   const {direct,entries,patterns,axes}=use('api=get;ed=edition;info=meta;atlas=buildAtlas(info);atlas');
+  // Audit both source separation and the actual first screen, independently
+  // from the full article and the expanded analysis list.
+  const {aliases,rows}=ui.meta.rootAudit;
+  assert.equal(rows.length,2229);
+  assert.equal(new Set(rows.map(r=>r[1])).size,2229);
+  assert.equal(new Set(rows.map(r=>r[0])).size,1797);
+  assert.equal(rows.filter(r=>r[3]&1).length,1093);
+  assert.equal(rows.filter(r=>r[3]&2).length,ed==='open'?0:1926);
+  assert.equal(rows.filter(r=>r[4].length).length,ed==='open'?0:85);
+  assert.equal(Object.keys(aliases).length,ed==='open'?2:7);
+  assert(!aliases.uch);
+  for(const [key,h] of Object.entries(aliases)){
+   for(const q of [key,'√'+key]){
+    const result=await get('search',{lang:'sa',q,quick:true});
+    assert.equal(result.hits[0][1],h,q);
+   }
+  }
+  for(const grade of 'ABCDP'){
+   assert.equal((ui.evidenceScale(grade).match(/class="filled"/g)||[]).length,'DCBA'.indexOf(grade)+1)
+  }
+  const choices=async q=>{
+   ui.result=await get('search',{q,quick:true,lang:'auto'});
+   return use("hits=result.hits;typed=result.q;lang='auto';headChoices()")
+  };
+  for(const q of ['εἰμί','εἶμι','ειμι','eimi']){
+   const heads=(await choices(q)).map(x=>x.hit[1]);
+   assert.equal(heads.length,2,q);assert(heads.includes('εἶμι')&&heads.includes('εἰμί'))
+  }
+  assert.equal((await choices('ἔλαβον')).length,1);
+  assert((await choices('bhavati')).length>=2);
+  if(ed==='study'){
+   assert((await choices('uch')).some(x=>x.via&&x.root[1]==='01.0244'));
+   assert((await choices('andh')).some(x=>x.via&&x.root[1]==='10.0471'))
+  }
+  for(const h of ['pracch','mlecch']){
+   const opts={lang:'sa',h},a=await get('article',{...opts,quick:true}),b=await get('article',opts);
+   const extra=await get('supplement',opts);
+   for(const k of ['d','f','verbs'])assert.deepEqual(a[k],b[k],h+' '+k);
+   for(const k of ['x','count','families'])assert.deepEqual(extra[k],b[k],h+' '+k)
+  }
+  assert((await get('search',{q:'κἀγώ',quick:true})).parts.length);
+  assert((await get('search',{q:'rāmo ’sti',quick:true})).parts.length);
+  console.log(ed,'selection, root audit, grade bars, Vedic rows and deferred sources OK');
   const families=use('bilingualFamilies');
   assert.equal(families.length,816);
   for(const [p,g,s] of families)for(const side of [g,s]){

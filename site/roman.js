@@ -127,21 +127,29 @@ const Roman = (() => {
   if(lang==='gr')return (q.startsWith('h')&&w.normalize('NFD').includes('\u0314')?1:0);
   return Number(q.includes('sh')&&/[śṣ]/.test(w))+Number(q.includes('ri')&&/[ṛṝ]/.test(w))+Number(/aa|ii|uu/.test(q)&&/[āīū]/.test(w))
  }
- // Whitney §756a: prach forms pṛcchá-. DCS and the Dhātupāṭha index
- // use pracch. Preserve the shorter dictionary head as a separate result.
- async function lookup(input,read){
+ // Citation aliases are edition-specific. Keep the source spelling visible
+ // and preserve competing analyses. Never turn a shared form into an alias.
+ async function lookup(input,read,aliases={prach:'pracch'}){
+  // Fetch the alternate citation key alongside the user's spelling.
+  const requested=(input.q||'').trim().normalize().replace(/^√/,'');
+  const aliasKey=hk(requested)||requested;
+  const pre=input.lang!=='gr'&&input.lang!=='pie'&&Object.hasOwn(aliases,aliasKey)
+   ?read({lang:'sa',q:aliases[aliasKey],probe:1}).catch(()=>null):null;
   const result=await lookupRaw(input,read);
   if(input.lang==='gr'||input.lang==='pie')return result;
   const key=result.q?.normalize().replace(/^√/,'');
-  if(!['prach','pṛcchati','pracch'].includes(key))return result;
-  let hits=result.hits.slice(),target=hits.find(x=>x[0]==='sa'&&x[1]==='pracch'&&x[2]>=100);
-  if(key==='prach'&&!target){
-   const roots=await read({lang:'sa',q:'pracch'});
-   target=roots.hits.find(x=>x[1]==='pracch');
-   if(target)target=[...target,'pracch','alias'];
+  const alias=Object.hasOwn(aliases,key)?aliases[key]:'';
+  const canonical=alias||(key==='pṛcchati'?'pracch':key);
+  if(!alias&&!Object.values(aliases).includes(canonical))return result;
+  const hits=result.hits.slice();
+  let target=hits.find(x=>x[0]==='sa'&&x[1]===canonical&&x[2]>=100);
+  if(alias&&!target){
+   const roots=(aliasKey===key&&await pre)||await read({lang:'sa',q:canonical,probe:1});
+   target=roots.hits.find(x=>x[1]===canonical);
+   if(target)target=[...target,canonical,'alias']
   }
   if(!target)return result;
-  return {...result,hits:[target,...hits.filter(x=>x!==target)]}
+  return {...result,hits:[target,...hits.filter(x=>x[0]!=='sa'||x[1]!==canonical)]}
  }
  async function lookupRaw(input,read){
   const original=(input.q||'').trim().normalize(),lang=input.lang||'auto';
@@ -209,6 +217,7 @@ const Roman = (() => {
   const other=sorted.find(x=>x.hit[0]!==l);
   if(other&&sorted.indexOf(other)>2)sorted.splice(2,0,...sorted.splice(sorted.indexOf(other),1));
   const hits=sorted.slice(0,44).map(g=>g.hit);
+  if(input.quick)return {lang:l,q:best.hit[7],hits,parts:[],related:[],roman:true};
   const detail=await read({q:best.hit[7],lang:l});
   for(const h of hits){
    if(h[0]===l&&!h[3])h[3]=detail.hits.find(x=>x[1]===h[1])?.[3]||'';
