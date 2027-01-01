@@ -320,10 +320,12 @@ function briefGloss(text){
 function choiceParses(forms,root){
  const order=[...derived,...keys,...moods,...voices,...kinds,...cases,...gener,...pers,...nums];
  const options=[];
- for(const [w,t] of forms){
-  if(!t||root&&w!==root[2])continue;
+ for(const [w,t,id] of forms){
+  if(!t)continue;
+  // Unnumbered corpus parses cannot establish a particular root class.
+  if(root&&(id!=='vy'||w!==root[2]))continue;
   const fields=t.split(/\s+/),tokens=order.filter(k=>fields.includes(k));
-  if(root&&fields.some(k=>/^cl\d+$/.test(k)&&Number(k.slice(2))!==parseInt(root[1])))continue;
+  if(root&&(!fields.includes('cl'+parseInt(root[1]))||!fields.includes('prs')||!fields.includes('ind')||!fields.includes('3')||!fields.includes('sg')))continue;
   if(!tokens.length||!tokens.some(k=>pers.includes(k)||cases.includes(k)||kinds.includes(k)))continue;
   if(tokens.filter(k=>pers.includes(k)).length>1||tokens.filter(k=>nums.includes(k)).length>1)continue;
   if(options.some(other=>tokens.every(k=>other.includes(k))))continue;
@@ -355,7 +357,7 @@ function showHeadChoices(s){
    ${l==='sa'&&dev&&$('#script').value!=='roman'?'<span class="dev" lang="sa">'+E(dev)+'</span>':''}</div>
    <div class="head-source">${names[l]} ${books}</div></div>
    ${gloss?'<p>'+E(briefGloss(gloss))+'</p>':''}
-   <div class="fine">${via?'異拼線索 · ':''}${E(analyses.join(' ／ ')||sources.slice(0,3).map(src).join(' · '))}</div></article>`
+   <div class="fine">${via?'異拼線索 · ':''}${E(root?[analyses.join(' ／ '),src('vy')].filter(Boolean).join(' · '):analyses.join(' ／ ')||sources.slice(0,3).map(src).join(' · '))}</div></article>`
  };
  $('#view').innerHTML=`<section class="head-choices"><h1>選擇詞條 <span class="lex">${E(query)}</span></h1>
  <p class="fine">${fmt(list.length)} 個候選詞條 · ${destination?'選擇詞頭開啟辭典。':'選擇詞頭查看變化表與對照。'}</p>
