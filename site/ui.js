@@ -63,7 +63,7 @@ function script(l,rom,dev){
  return E(rom)
 }
 const word=(a,row)=>script(a.l,row[1],row[5]);
-const widget=(label,cls,html)=>`<select aria-label="${label}" class="${cls}">${html}</select>`;
+const widget=(label,cls,html)=>`<span class="folio-select"><select aria-label="${label}" class="${cls}">${html}</select></span>`;
 function current(){
  const a=location.hash.slice(1).split('?'),s=new URLSearchParams(a[1]);return {key:a[0],s}
 }

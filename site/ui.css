@@ -434,7 +434,19 @@ h3 { font: 600 17.5px/1.4 var(--ser); color: var(--ink); }
 .folio-links { gap:15px; font-size:14px; }
 .folio-links .back-to-queried { display:none; }
 .folio .tools { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:10px; margin:9px 0 12px; }
-.tools select { width:100%; font-size:14px; min-height:38px; padding:4px 7px; color:var(--ink-2); }
+.folio-select { position:relative; min-width:0; }
+.tools select {
+  display:block; width:100%; font-size:14px; min-height:38px; padding:4px 12px;
+  color:var(--ink-2); text-overflow:ellipsis;
+}
+@media (forced-colors:none) {
+  .folio-select select { -webkit-appearance:none; appearance:none; padding-inline-end:36px; }
+  .folio-select::after {
+    content:""; position:absolute; pointer-events:none; top:50%; inset-inline-end:14px;
+    width:8px; height:8px; border:solid var(--ink-2); border-width:0 1.5px 1.5px 0;
+    transform:translateY(-70%) rotate(45deg);
+  }
+}
 .shortcuts { display:flex; gap:0 15px; flex-wrap:wrap; font-size:14px; margin:10px 0; }
 .shortcuts button { padding-block:5px; }
 .shortcuts .chosen { color:var(--ink); font-weight:600; border-bottom:2px solid var(--accent); }
@@ -900,7 +912,7 @@ footer.colophon {
  .folio-links { gap:14px; }
  .folio-links button,.shortcuts button { min-height:36px; }
  .folio .tools { grid-template-columns: minmax(0,1fr); margin:5px 0 10px; gap:5px; }
- .tools select { font-size:14px; min-height:40px; padding-inline:9px; }
+ .tools select { min-height:40px; }
  .matrix th { font-size:13px; }
  .matrix td button { padding:8px 2px; font-size:clamp(17px,4.9vw,21px); min-height:52px; }
  .matrix .nil-na { font-size:12px; }
