@@ -278,7 +278,7 @@ async function load(){
 }
 
 // Only different lexical candidates ask for a choice. Prefix suggestions,
- // variant source labels, and multiple parses within one paradigm do not.
+// variant source labels, and multiple parses within one paradigm do not.
 function headChoices(){
  const possible=hits.filter(x=>x[2]>=14);
  const ids=new Set(possible.map(x=>x[0]+'|'+x[1]));
@@ -289,11 +289,14 @@ function headChoices(){
   if(alias&&ids.has('sa|'+alias))continue;
   const recordOnly=sources.length&&sources.every(id=>['att','pc','dx','rv','ud'].includes(id));
   if(recordOnly&&!forms.length&&!g&&n<100)continue;
-  const roots=l==='sa'&&fold(h)===fold(hit[7]||typed)?info.rootAudit?.rows.filter(r=>r[0]===h):null;
+  const surface=hit[7]||typed;
+  const citation=fold(h)===fold(surface);
+  const roots=l==='sa'&&sources.includes('vy')?info.rootAudit?.rows.filter(r=>
+   r[0]===h&&(citation||r[2]===surface)):[];
   if(roots?.length>1){
    for(const root of roots)rows.push({hit,root});
-   if(sources.some(id=>['dn','nom','sh'].includes(id)))rows.push({hit,all:true});
-  }else rows.push({hit})
+   if(citation&&sources.some(id=>['dn','nom','sh'].includes(id)))rows.push({hit,all:true});
+  }else rows.push({hit,hint:roots?.[0]?.[1]})
  }
  // A shared form is a useful clue, not a licence to merge entries.
  if(info.private&&info.rootAudit&&lang!=='gr'&&lang!=='pie'){
@@ -311,24 +314,36 @@ function briefGloss(text){
  const lead=t.slice(0,92),end=Math.max(lead.lastIndexOf(';'),lead.lastIndexOf('；'),lead.lastIndexOf(' · '));
  return lead.slice(0,end>28?end:lead.lastIndexOf(' ')>28?lead.lastIndexOf(' '):92)+'…'
 }
+// Different sources encode the same reading with different ordering,
+// redundant "fin" tags, or fewer features. Keep the most informative
+// labels in the synopsis and leave every source row in All analyses.
+function choiceParses(forms,root){
+ const order=[...derived,...keys,...moods,...voices,...kinds,...cases,...gener,...pers,...nums];
+ const options=[];
+ for(const [w,t] of forms){
+  if(!t||root&&w!==root[2])continue;
+  const fields=t.split(/\s+/),tokens=order.filter(k=>fields.includes(k));
+  if(root&&fields.some(k=>/^cl\d+$/.test(k)&&Number(k.slice(2))!==parseInt(root[1])))continue;
+  if(!tokens.length||!tokens.some(k=>pers.includes(k)||cases.includes(k)||kinds.includes(k)))continue;
+  if(tokens.filter(k=>pers.includes(k)).length>1||tokens.filter(k=>nums.includes(k)).length>1)continue;
+  if(options.some(other=>tokens.every(k=>other.includes(k))))continue;
+  const less=options.findIndex(other=>other.every(k=>tokens.includes(k)));
+  if(less>=0)options[less]=tokens;else options.push(tokens)
+ }
+ return options.slice(0,2).map(x=>lab(x.join(' ')))
+}
 function showHeadChoices(s){
  const list=headChoices();
  if(list.length<2)return false;
  panels=[];pinned=false;rel=null;sheet='morph';bookState={};lastBook=null;
  const destination=s.get('show');
- const row=({hit,root,all,via})=>{
+ const row=({hit,root,hint,all,via})=>{
   const [l,h,n,g,forms,sources,dev,word,method]=hit;
   const code=root?.[1]||'';
   const target={q:via?h:query,l:via?l:lang,h,hl:l,...(code?{code}:{}),...(destination?{show:destination}:{})};
   const book=l==='gr'?'lsj':l==='sa'?getbook(l):'';
-  const gloss=code?sideGloss[code]||'':g;
-  const parsed=new Map();
-  for(const [w,t] of forms){
-   if(!t||t==='text'||code&&w!==root[2])continue;
-   const key=t.trim().split(/\s+/).sort().join(' ');
-   if(!parsed.has(key))parsed.set(key,lab(t))
-  }
-  const analyses=[...parsed.values()].slice(0,2);
+  const gloss=code?sideGloss[code]||'':sideGloss[hint]||g;
+  const analyses=choiceParses(forms,root);
   const alternative=word||forms[0]?.[0]||h;
   const spelling=l==='sa'&&method==='alias'?query.replace(/^√/,''):alternative;
   const alias=spelling!==h&&fold(spelling)!==fold(h)?'<span class="lex">'+E(spelling)+' → </span>':'';

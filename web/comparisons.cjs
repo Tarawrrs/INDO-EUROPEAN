@@ -48,7 +48,11 @@ async function main(){
    assert.equal(heads.length,2,q);assert(heads.includes('εἶμι')&&heads.includes('εἰμί'))
   }
   assert.equal((await choices('ἔλαβον')).length,1);
-  assert((await choices('bhavati')).length>=2);
+  const bhavati=await choices('bhavati');
+  for(const c of ['01.0001','10.0382'])assert(bhavati.some(x=>x.root?.[1]===c));
+  const eimi=await choices('εἰμί');
+  assert.equal(ui.choiceParses(eimi[0].hit[4]).length,1);
+  assert.equal(ui.choiceParses(eimi[0].hit[4])[0],'現在 直說 主動 1 單');
   if(ed==='study'){
    assert((await choices('uch')).some(x=>x.via&&x.root[1]==='01.0244'));
    assert((await choices('andh')).some(x=>x.via&&x.root[1]==='10.0471'))
