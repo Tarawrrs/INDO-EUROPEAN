@@ -54,6 +54,7 @@ def build(job):
  elif job=='sandhi':sandhi()
  elif job=='hot':hot()
  elif job=='finish':finish()
+ elif job=='ui':presentation()
  elif job.startswith('dict'):lex(job[4:])
  elif job.startswith('fts'):fts(job[3:])
 
@@ -97,6 +98,16 @@ def finish():
   assert count('b'+k)==n and count('f'+k)>0 and (out/('i'+k+'.bin')).exists()
  assert all(n in ix for n in ['forms','cgr','csa','cpie','pass','split','vstudygr','vstudysa','vopengr','vopensa'])
  save('index',ix)
+ presentation()
+ import subprocess
+ subprocess.run(['node',repo/'web/quick.cjs',out],check=True)
+ subprocess.run(['node',repo/'web/packs.cjs',out],check=True)
+ files=[f for f in out.rglob('*') if f.is_file()]
+ print('assets',len(files),'bytes',sum(f.stat().st_size for f in files))
+ assert len(files)<20000 and max(f.stat().st_size for f in files)<25*1024**2
+
+def presentation():
+ # Re-emit code, mark, styles and versioned URLs without touching data.
  shutil.copytree(src/'data/legal',out/'licences',dirs_exist_ok=True)
  # Include attribution for editorial links and the derived family index.
  shutil.copyfile(repo/'data/legal/NOTICE.md',out/'licences/NOTICE.md')
@@ -110,9 +121,9 @@ def finish():
    body=body[:body.index('async function api(')]+(repo/'web/client.js').read_text()+'\n'+body[body.index('function src('):]
   if file.name=='index.html':
    import re
-   mark=re.search(r'<svg.*?</svg>',body).group().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('currentColor','#1d5da0')
+   mark=re.search(r'<svg.*?</svg>',body,re.S).group().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('currentColor','#1d5da0')
    (out/'mark.svg').write_text(mark)
-   body=body.replace('<title>','<link rel="icon" href="/mark.svg" type="image/svg+xml">\n<title>')
+   body=body.replace('<title>','<link rel="icon" href="/mark.svg?v=2" type="image/svg+xml">\n<title>')
    body=body.replace('非商業版</option>', '非商業版 · 22 層</option>').replace('公開候選版</option>', '基礎版 · 19 層</option>').replace('INDO-EUROPEAN　·　古希臘語・梵語比較形態學資料室','INDO-EUROPEAN　·　<a href="/licences/NOTICE.md">資料署名</a>　·　<a href="https://github.com/Tarawrrs/INDO-EUROPEAN">原始碼與下載</a>')
   (out/file.name).write_text(body)
  # Keep cached scripts and styles in sync with the page across UI releases.
@@ -129,11 +140,6 @@ def finish():
  page.write_text(re.sub(r'((?:href|src)=")([a-z]+\.(?:css|js))"',version,page.read_text()))
  shutil.copyfile(repo/'web/engine.js',out/'engine.js')
  shutil.copyfile(repo/'web/_headers',out/'_headers')
- import subprocess
- subprocess.run(['node',repo/'web/quick.cjs',out],check=True)
- files=[f for f in out.rglob('*') if f.is_file()]
- print('assets',len(files),'bytes',sum(f.stat().st_size for f in files))
- assert len(files)<20000 and max(f.stat().st_size for f in files)<25*1024**2
 
 def sandhi():
  def forms():

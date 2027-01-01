@@ -227,7 +227,11 @@ async function load(){
 
  // Visually mark busy so reader never mistakes old word's table for new query (R1)
  $('#view').setAttribute('aria-busy','true');
- $('#live').textContent=`正在查詢「${query}」…`;
+ // Do not move the page for an answer already in memory.
+ setTimeout(()=>{
+  if(token!==queryID||!$('#view').hasAttribute('aria-busy'))return;
+  $('#live').textContent=s.get('h')?`正在開啟變化表「${s.get('h')}」…`:`正在查詢「${query}」…`;
+ },140);
 
  const response=await lookupWord(query,lang);
  if(token!==queryID)return;
@@ -293,9 +297,13 @@ function headChoices(){
   const citation=fold(h)===fold(surface);
   const roots=l==='sa'&&sources.includes('vy')?info.rootAudit?.rows.filter(r=>
    r[0]===h&&(citation||r[2]===surface)):[];
-  if(roots?.length>1){
+  // A long vowel may match a nominal form alongside a short-vowel
+  // verb root (śrū / √śru). Let readers open the root explicitly.
+  const nominal=roots?.length===1&&citation&&surface!==h&&
+   forms.some(([w,t])=>w===surface&&t.split(' ').some(x=>cases.includes(x)));
+  if(roots?.length>1||nominal){
    for(const root of roots)rows.push({hit,root});
-   if(citation&&sources.some(id=>['dn','nom','sh'].includes(id)))rows.push({hit,all:true});
+   if(nominal||citation&&sources.some(id=>['dn','nom','sh'].includes(id)))rows.push({hit,all:true});
   }else rows.push({hit,hint:roots?.[0]?.[1]})
  }
  // A shared form is a useful clue, not a licence to merge entries.
@@ -337,6 +345,7 @@ function choiceParses(forms,root){
 function showHeadChoices(s){
  const list=headChoices();
  if(list.length<2)return false;
+ if(typeof prepareChoice==='function')prepareChoice(list);
  panels=[];pinned=false;rel=null;sheet='morph';bookState={};lastBook=null;
  const destination=s.get('show');
  const row=({hit,root,hint,all,via})=>{
@@ -344,7 +353,17 @@ function showHeadChoices(s){
   const code=root?.[1]||'';
   const target={q:via?h:query,l:via?l:lang,h,hl:l,...(code?{code}:{}),...(destination?{show:destination}:{})};
   const book=l==='gr'?'lsj':l==='sa'?getbook(l):'';
-  const gloss=code?sideGloss[code]||'':sideGloss[hint]||g;
+  const wordCode=code||hint;
+  let brief;
+  if(l==='gr')brief=greekBrief[h];
+  else if(l==='sa'){
+   if(all)brief=['合看各根號與其他詞性','All roots and other parts of speech'];
+   else if(wordCode)brief=numberedBrief[wordCode];
+   else brief=sanskritBrief[h]||(/^to /.test(g)&&numberedBrief[verbalSense[h]])
+  }
+  const rawGloss=/[\uFFF0-\uFFFF]/u.test(g)?'':g;
+  const gloss=brief?.[0]||sideGloss[wordCode]||(code?'':rawGloss);
+  const original=gloss&&!brief&&!/[一-鿿]/.test(gloss);
   const analyses=choiceParses(forms,root);
   const alternative=word||forms[0]?.[0]||h;
   const spelling=l==='sa'&&method==='alias'?query.replace(/^√/,''):alternative;
@@ -356,7 +375,7 @@ function showHeadChoices(s){
    <div class="between"><div>${alias}${heading} ${code?'<small>'+E(code)+' · '+E(root[2])+'</small>':all?'<small>全部分析</small>':''}
    ${l==='sa'&&dev&&$('#script').value!=='roman'?'<span class="dev" lang="sa">'+E(dev)+'</span>':''}</div>
    <div class="head-source">${names[l]} ${books}</div></div>
-   ${gloss?'<p>'+E(briefGloss(gloss))+'</p>':''}
+   ${gloss?'<p>'+(original?'<small class="fine">原文 · </small>':'')+glossHTML(briefGloss(gloss),brief?.[1])+'</p>':''}
    <div class="fine">${via?'異拼線索 · ':''}${E(root?[analyses.join(' ／ '),src('vy')].filter(Boolean).join(' · '):analyses.join(' ／ ')||sources.slice(0,3).map(src).join(' · '))}</div></article>`
  };
  $('#view').innerHTML=`<section class="head-choices"><h1>選擇詞條 <span class="lex">${E(query)}</span></h1>

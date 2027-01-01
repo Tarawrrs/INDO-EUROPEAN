@@ -11,7 +11,7 @@ async function read(name) {
    const r=await fetch('/'+name+'.bin',{cache:attempt?'reload':'default'});
    if(!r.ok) throw Error(String(r.status));
    return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
-  }catch(e){if(attempt===2)throw e;await new Promise(done=>setTimeout(done,250*(attempt+1)))}
+  }catch(e){if(attempt===2||/^(leaf|picks|map1)/.test(name))throw e;await new Promise(done=>setTimeout(done,250*(attempt+1)))}
  }
 }
 function get(name){
@@ -139,7 +139,13 @@ async function article({lang:l,h,quick=false},ed,info){
  if(Number.isInteger(k))return get('pref'+ed+k);
  // Keep Vedic forms in the table even when quotations are deferred.
  const lite=quick&&l!=='pie';
- const [data,ex,links,verbs]=await all([rows('a'+l,h),
+ const file=lite&&editions.get(ed)?.map?.heads[l+h];
+ const pack=file&&(await get(file).catch(()=>null))?.[l+h];
+ const [data,ex,links,verbs]=pack?[
+  pack[0].map(r=>[h,...r]),
+  {rv:pack[1].map(([w,t,orig])=>['rv',[h,w,t,null,null,orig]]),rows:[],count:{}},
+  {b:[],families:[],supplement:true},Array.from(pack[2],v=>[h,v])
+ ]:await all([rows('a'+l,h),
   lite?(l==='sa'?rows('xrv',h):Promise.resolve([])).then(rv=>({rv:rv.map(r=>['rv',r]),rows:[],count:{}})):examples({lang:l,h},info,true),
   lite?{b:[],families:[],supplement:true}:relations(l,h,info),l==='pie'?[]:rows('v'+ed+l,h)]);
  const d=[],f=[],seen=new Set();
@@ -384,14 +390,17 @@ function relatedFor(related,key,raw,l){
 async function api(name,o,ed){
  if(!editions.has(ed)){
   const readyTask=ready();
-  // One optional starter bundle, in parallel with the required directories.
+  // Optional accelerators run in parallel with the required directories.
   // A missing bundle must never block a normal search.
   const state={quick:null};
-  if(!o.building)get('quick'+ed).then(data=>{state.quick=data}).catch(()=>{});
+  if(!o.building){
+   get('quick'+ed).then(data=>{state.quick=data}).catch(()=>{});
+   get('map1'+ed).then(data=>{state.map=data}).catch(()=>{});
+  }
   const [info,rootAudit,fast]=await all([get('info'+ed),get('guide'+ed),get('fast'+ed),readyTask]);
   editions.set(ed,Object.assign(state,{info,rootAudit,fast}))
  }
- const {info,rootAudit,quick:starter}=editions.get(ed);
+ const {info,rootAudit,quick:starter,map}=editions.get(ed);
  if(name==='info')return {...info,rootAudit,glossPairs:Object.values(R.dcc).map(v=>v.slice(1,3))};
  if(name==='supplement'){
   const {lang:l,h}=o;
@@ -405,6 +414,15 @@ async function api(name,o,ed){
  if(name==='split')return split(o.q,o.lang);
 
  if(name==='roots')return get('roots');
+ if(name==='prepare'){
+  // Only warm small, known tables. A fresh selection consumes the very
+  // same in-flight promise. No bulk fallback or UI mutation on a miss.
+  if(map)await all(o.heads.slice(0,2).map(([l,h])=>{
+   const file=map.heads[l+h];
+   return file?get(file).catch(()=>null):null
+  }));
+  return true
+ }
  if(name==='article')return article(o,ed,info);
  if(name==='examples')return examples(o,info);
  if(name==='search'){
@@ -414,9 +432,16 @@ async function api(name,o,ed){
    const value=starter[key];
    return typeof value==='string'?starter[value]:value
   }
+  if(quick&&map){
+   const file=map.files[map.queries[key]];
+   const bundle=file?await get(file).catch(()=>null):map.hot;
+   const item=bundle?.[key];
+   const value=typeof item==='string'?bundle[item]:item;
+   if(value)return value
+  }
   const result=await Roman.lookup({...o,quick},x=>search({...x,quick},ed,info),rootAudit.aliases);
   if(!quick)return result;
-  if(!result.hits.length||result.hits[0][2]<14)return api(name,{...o,quick:false},ed);
+  if(!result.hits.length||result.hits[0][2]<14)return o.building?null:api(name,{...o,quick:false},ed);
   if(result.lang==='gr')result.parts=await split(result.q,'gr');
   // Fill glosses for non-headword hits on the choice screen. DCC
   // already handles the core Greek verbs without a dictionary fetch.

@@ -12,6 +12,9 @@ const Languages=(()=>{
  function register(zh,en){
   if(zh&&en&&han.test(zh)&&!editor.has(zh))editor.set(zh,en)
  }
+ for(const table of [greekBrief,sanskritBrief,numberedBrief]){
+  for(const [zh,en] of Object.values(table))register(zh,en)
+ }
  function segment(x){
   if(catalog.has(x))return catalog.get(x);
   if(editor.has(x))return editor.get(x);
@@ -48,7 +51,7 @@ const Languages=(()=>{
   let store=bookmarks.get(node),prior=store?.[k];
   if(prior&&prior.en===from)return;
   if(!han.test(from)&&from!=='：'){if(prior)delete store[k];return}
-  const translated=english(from);
+  const translated=(k==='#'&&node.parentElement?.getAttribute('data-gloss-en'))||english(from);
   if(translated===from)return;
   if(!store){store={};bookmarks.set(node,store)}
   store[k]={zh:from,en:translated};

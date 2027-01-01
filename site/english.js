@@ -34,6 +34,7 @@ const IE_EN = {
  "與出處": "and sources",
  "回到原始印歐語": "Back to PIE",
 
+ "古希臘語・梵語": "Greek & Sanskrit",
  "古希臘語・梵語比較形態學": "Greek & Sanskrit Morphology",
  "跳至主文": "Skip to content",
  "全書分頁": "Sections",
@@ -103,6 +104,7 @@ const IE_EN = {
  "查詢未完成，請核對本機資料版本": "Search failed. Check the local data edition",
  "份來源": "sources",
  "正在查詢": "Looking up",
+ "正在開啟變化表": "Opening paradigms for",
  "可拆成下列詞形": "may contain these forms",
  "未找到精確詞形": "No exact form found for",
  "拆詞依規則反推或語料切分，請點任一成分查閱，按瀏覽器返回即可回到此處": "These splits come from rules or corpus segmentation. Select a component to look it up and use Back to return",

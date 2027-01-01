@@ -29,6 +29,7 @@ def main():
         list(workers.map(run, jobs.split()))
     run('finish')
     subprocess.run([sys.executable, HERE / 'audit.py', work / 'dist'], check=True)
+    subprocess.run(['node', HERE / 'pack-test.cjs', work / 'dist'], check=True)
     lookups = work / 'INDO-EUROPEAN-NC22/data/study/lookups.json'
     subprocess.run(['node', HERE / 'comparisons.cjs', work / 'dist'], check=True)
     subprocess.run(['node', HERE / 'test.cjs', work / 'dist', lookups], check=True)

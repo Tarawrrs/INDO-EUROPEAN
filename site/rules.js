@@ -8,6 +8,7 @@ const lab=s=>s.split(' ').filter(Boolean).map(t=>C[t]||(/^cl\d/.test(t)?'第 '+t
 const member=(arr,t)=>arr.find(x=>t.includes(x))||'';
 function grouped(a,query='',request=''){
  const buckets=new Map(),q=plain(query,a.l),isHead=q===plain(a.h,a.l);
+ const folded=fold(query),sameHead=folded===fold(a.h),scoreForms=q&&(!isHead||request);
  const rank={gl:2,rg:91,rs:102,rv:12,dn:3,dx:9,gi:43,vy:40,wg:40,ws:18,wp:20,sh:38,mor:14,nom:2,ed:50,uni:19};
  for(const r of a.f){
   const [src,w,t,z,period]=r,F=t.split(' '),f=F.flatMap(k=>k.split('/'));
@@ -36,9 +37,10 @@ function grouped(a,query='',request=''){
    let k=y+'-'+(['decl','verb'].includes(type)?num||'all':'all');
    let list=b.cells[k]||=[];
    if(!list.some(v=>v[1]===w&&v[3]===z))list.push(r);
-   let hit=q&&w===query?140:plain(w,a.l)===q&&q?135:query&&fold(w)===fold(query)?41:0;
+   if(!scoreForms)continue;
+   let hit=w===query?140:plain(w,a.l)===q?135:fold(w)===folded?41:0;
    if(request&&(t+'@'+src===request||t===request)&&hit)hit+=300;
-   if((isHead||(fold(query)===fold(a.h)&&hit<135))&&!request)hit=0;
+   if(sameHead&&hit<135&&!request)hit=0;
    if(src==='gl'&&!request&&hit)hit=Math.min(hit,130);
    if(hit>b.hit){b.hit=hit;b.sel=k}
   }

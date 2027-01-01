@@ -7,6 +7,245 @@ const sGuide='https://grammars.alpheios.net/smyth/xhtml/body.1_div1.2_div2.9.htm
 const sideGloss={
  '06.0149':'問、詢問','04.0044':'出生、生成','09.0043':'知道、認識','02.0026':'躺臥','04.0073':'思考','01.0187':'伴隨','02.0006':'舔','04.0011':'顫抖','04.0092':'愉悅',
  '01.1049':'引導、帶領','01.1130':'獲得','01.1164':'說話','10.0379':'傳達訊息','01.1074':'喝','02.0051':'守護','01.1151':'烹煮','01.1143':'看見','02.0002':'擊殺、去','01.0994':'知曉','01.1016':'喚醒','04.0068':'了解','01.0262':'驅趕、移動','07.0004':'留下、排空','01.0002':'生長','01.0003':'競爭','01.0643':'活著','01.1144':'咬','04.0067':'存在','06.0168':'獲得','07.0013':'考察','01.0001':'是、存在、成為','10.0382':'獲得、達到','01.1137':'去、走','01.1045':'攜帶、承載','01.0979':'飛、落下','01.1079':'給予','02.0054':'切割、收割','03.0010':'給、交付','03.0011':'放置','02.0060':'是、存在','02.0040':'去','02.0059':'知道','01.1077':'站立','07.0007':'連接、套軛','07.0003':'切斷','02.0003':'憎恨','01.1092':'聽','08.0010':'做、造成','02.0001':'吃','03.0001':'獻祭','04.0001':'玩、擲骰','05.0001':'壓榨','06.0001':'擊、刺','07.0001':'阻擋','08.0001':'伸展','09.0001':'購買','10.0001':'偷竊','02.0046':'發光'};
+// Editorial short glosses for comparison headwords without a DCC gloss.
+// Keep each language and numbered Sanskrit root independent of its peer.
+function glossList(text){
+ return Object.fromEntries(text.trim().split('\n').map(line=>{
+  const [key,zh,en]=line.split('|');return [key,[zh,en]]
+ }))
+}
+const greekBrief=glossList(`
+ὄρνυμι|激起、催促|rouse, urge on
+ζεύγνυμι|套軛、連結|yoke, join
+ὀδούς|牙齒、獠牙|tooth, tusk
+ὀστέον|骨頭|bone
+ἧπαρ|肝臟|liver
+ὄνυξ|指甲、爪|fingernail, claw
+γόνυ|膝蓋|knee
+ὀμφαλός|肚臍、中心|navel, centre
+καρδία|心臟、心|heart
+ἐσθίω|吃、吞食|eat, devour
+ἐμέω|嘔吐|vomit
+δάκνω|咬|bite
+πέτομαι|飛、飛奔|fly, dart
+κάθημαι|坐著|be seated
+ὀσφραίνομαι|聞到、嗅出|smell, catch the scent of
+τέτταρες|四|four
+πλήρης|充滿的|full
+εὐρύς|寬廣的|wide, spacious
+χλωρός|黃綠的、淡綠的|yellow-green, pale green
+ἐρυθρός|紅色的|red
+δεξιός|右邊的、靈巧的|right, skilful
+ὀμίχλη|霧、薄霧|mist, fog
+ἀστήρ|星辰|star
+χιών|雪|snow
+σκιά|影子、陰影|shadow, shade
+κύων|狗|dog
+ὄφις|蛇|snake
+κέρας|獸角、號角|horn
+μύρμηξ|螞蟻|ant
+χθές|昨天|yesterday
+ζυγόν|軛、橫梁|yoke, crossbeam
+δόρυ|木材、長矛|wood, spear
+ἄρκτος|熊、北方|bear, north
+μένος|力量、氣勢|strength, spirit
+πλατύς|寬闊的、平坦的|broad, flat
+ὠκύς|迅速的|swift
+κλυτός|聞名的、光榮的|renowned, glorious
+γνωτός|已知的、熟悉的|known, familiar
+μαίνομαι|發狂、盛怒|rave, be furious
+βάσκω|走、前往|go, walk
+φράτηρ|同一氏族的成員|member of a phratry
+Ζεύς|宙斯|Zeus
+κλέος|名聲、榮耀|fame, glory
+κλύω|聽見、聆聽|hear, listen to
+δέρκομαι|看清、注視|see clearly, gaze
+τείνω|拉緊、伸展|stretch, extend
+λείχω|舔|lick
+τρέω|因恐懼而逃走|flee in fear
+τέρπω|使愉悅、取悅|delight, please
+ἄμβροτος|不死的、神聖的|immortal, divine
+πῆχυς|前臂、肘尺|forearm, cubit
+χήν|鵝|goose
+νεφέλη|雲、雲霧|cloud, mist
+ἠώς|黎明|dawn
+πόσις|丈夫、飲用|husband, drinking
+γένυς|顎、下巴|jaw, chin
+δολιχός|長的|long
+δῶρον|禮物、贈品|gift, present
+θιγγάνω|觸及、碰觸|touch, reach
+λαγχάνω|抽籤取得、分得|obtain by lot
+`);
+const sanskritBrief=glossList(`
+śrū|聽從|listening to
+srū|水流、泉水|stream, spring
+pitṛ|父親|father
+mātṛ|母親|mother
+duhitṛ|女兒|daughter
+bhrātṛ|兄弟|brother
+pād|腳、足|foot
+danta|牙齒、象牙|tooth, tusk
+hasta|手、象鼻|hand, elephant’s trunk
+asthi|骨頭|bone
+yakṛt|肝臟|liver
+nakha|指甲、爪|nail, claw
+jānu|膝蓋|knee
+nābhi|肚臍、中心|navel, centre
+hṛd|心臟、心|heart
+pañcan|五|five
+catur|四|four
+tri|三|three
+dvi|二|two
+nava|新的、九|new, nine
+mahat|大的、偉大的|large, great
+pūrṇa|充滿的、完整的|full, complete
+uru|寬廣的|wide, broad
+hari|黃褐的、金黃的|tawny, golden
+guru|沉重的、老師|heavy, teacher
+rohita|紅色的、赤馬|red, a chestnut horse
+dakṣiṇa|右邊的、南方的|right, southern
+mih|霧、細雨|mist, rain
+sūrya|太陽、太陽神|sun, sun god
+star|星辰|star
+hima|寒冷的、霜雪|cold, frost, snow
+chāyā|影子、陰影|shadow, shade
+śvan|狗|dog
+ahi|蛇|snake
+śṛṅga|角、山峰|horn, peak
+vamra|螞蟻|ant
+nāman|名字、名稱|name
+saṃvatsara|年、整年|year, full year
+nṛ|人、男子|person, man
+go|牛、牛群|cow, cattle
+manas|心、思想|mind, thought
+svādu|甜的、美味的|sweet, tasty
+pṛthu|寬闊的、廣大的|broad, extensive
+āśu|迅速的|swift
+śruta|聽聞的、博學的|heard, learned
+saptan|七|seven
+nau|船|boat, ship
+div|天空、天界|sky, heaven
+amṛta|不死的、甘露|immortal, nectar
+udan|水|water
+bāhu|手臂|arm
+haṃsa|雁、天鵝|goose, swan
+nabhas|雲霧、天空|mist, sky
+viś|聚落、氏族|settlement, clan
+pati|主人、丈夫|lord, husband
+hanu|顎、下巴|jaw, chin
+dīrgha|長的、長久的|long, lasting
+daśan|十|ten
+śata|一百|a hundred
+navan|九|nine
+aṣṭan|八|eight
+ṣaṣṭha|第六|sixth
+aṣṭama|第八|eighth
+daśama|第十|tenth
+asmad|我、我們|I, we
+yuṣmad|你、你們|you
+kim|什麼、哪一個|what, which
+deva|神、天神|god, deity
+phala|果實、結果|fruit, result
+rāma|羅摩、令人愉快的|Rāma, pleasing
+tad|那個、它|that, it
+yad|所指的人或事物（關係代詞）|who, which, that
+hyas|昨天|yesterday
+ca|和、也|and, also
+apa|離開、從|away, from
+api|也、甚至|also, even
+anti|在近處、在面前|near, in front of
+aśva|馬|horse
+yuga|軛、時代|yoke, age
+dāru|木材|wood
+ṛkṣa|熊|bear
+cakra|輪、圓盤|wheel, disc
+janas|人群、族類|people, race
+vacas|話語、言語|speech, word
+jñāta|已知的|known
+śravas|聲名、榮耀|fame, glory
+uṣas|黎明|dawn
+`);
+const numberedBrief=glossList(`
+01.0984|嘔吐、吐出|vomit, spit out
+02.0011|坐著、停留|sit, remain
+01.1075|聞、嗅|smell, sniff
+01.1147|灑水、排尿|sprinkle, urinate
+01.0988|忍受、承受|endure, bear
+01.0862|轉動、進行、存在|turn, proceed, exist
+04.0055|遮覆、選擇（原釋有歧義）|cover or choose (ambiguous gloss)
+10.0312|說話|speak
+01.0863|成長、增加|grow, increase
+10.0313|說話|speak
+04.0015|投擲、推動|throw, impel
+06.0005|投擲、推動|throw, impel
+01.1090|流動|flow
+01.1092|聽見、聆聽|hear, listen to
+01.0803|降雨、灑下|rain, sprinkle
+`);
+for(const [code,[zh]] of Object.entries(numberedBrief))sideGloss[code]=zh;
+// These are translations of the supplied Sanskrit root gloss, not new
+// senses inferred from an adjacent Greek word or from an unnumbered root.
+const dhatuBrief=glossList(`
+gatau|行走、移動|going, moving
+hiṃsāyām|傷害|harming
+śabde|發聲|making a sound
+bhāṣāyām|說話|speaking
+saṅghāte|聚合、結合|gathering, joining
+dīptau|發光|shining
+saṃvaraṇe|遮蓋、封閉|covering, enclosing
+bandhane|綑綁|binding
+vṛddhau|成長、增加|growth, increase
+avyakte śabde|發出不清晰的聲音|making an indistinct sound
+calane|移動、搖動|moving, shaking
+adane|吃|eating
+chedane|切斷|cutting
+vyaktāyāṃ vāci|清楚說話|articulate speech
+sevane|服侍、親近|serving, attending
+preraṇe|推動、驅使|impelling
+āsvādane|品嚐|tasting
+dāhe|燃燒|burning
+paribhāṣaṇe|言說|speaking
+steye|偷竊|stealing
+sañcalane|移動、搖晃|moving, shaking
+secane|灑、澆注|sprinkling, pouring
+anādare|輕視、忽視|disrespect, disregard
+pūjāyām|敬奉|honouring
+dāne|給予|giving
+prayatne|努力|effort
+varjane|避開、排除|avoiding, excluding
+snehane|潤澤|moistening
+vibhāge|分開、分配|dividing, distributing
+kṣepe|投擲|throwing
+kauṭilye|彎曲、狡詐|crookedness
+viloḍane|攪動|stirring
+bhakṣaṇe|吃、吞食|eating
+hasane|笑|laughing
+uñche|拾取遺穗|gleaning
+kampane|顫動|trembling
+unmāde|發狂|madness
+rakṣaṇe|保護|protecting
+pūraṇe|填滿|filling
+prīṇane|使喜悅|pleasing
+pāke|烹煮、成熟|cooking, ripening
+vayohānau|衰老|ageing
+bhedane|劈開、分裂|splitting
+darśane|看見|seeing
+vyāptau|遍及|pervading
+kṣaye|衰減、消亡|decline, loss
+ardane|折磨|tormenting
+grahaṇe|抓取、接受|taking, grasping
+vaiklavye|慌亂、不安|agitation, distress
+ācchādane|覆蓋|covering
+dhāraṇe|持有、支撐|holding, supporting
+kṣaraṇe|流出、滴落|flowing, dripping
+gatyām|行進|going
+vibhājane|分配、劃分|dividing
+made|陶醉|intoxication
+viśaraṇe|散開、瓦解|dispersing, falling apart
+pratighāte|阻擋、抵禦|obstruction, resistance
+bhaye|害怕|fear
+stutau|讚頌|praising
+`);
 const grNotes={
  'λαμβάνω':'λα-μ-β-αν- 是現在幹；看 ἔ-λαβ-ον 先辨過去增音 ἐ-，再找詞幹 λαβ-。同形可作「我拿了」（1 單）或「他們拿了」（3 複）；未來 λήψομαι 用中間詞尾仍表「拿」。',
  'λέγω':'說話義含補充法：現在 λεγ-、未來 ἐρῶ、不定過去 εἶπον、完成 εἴρηκα。LSJ 另收「拾集、數」等義，不可將不同詞幹歸為同一詞根。',
@@ -340,10 +579,14 @@ function resolveHomonym(a){
 function miniPP(r,j=-1){
  return `<div class="ppline">${ppNames.map((n,i)=>`<div class="${j===i?'pplit':''}"><small>${i+1} · ${n}</small>${ppShow(r,i)}</div>`).join('')}</div>`
 }
+function verbGloss(r){
+ const sense=sideGloss[r.code]?[sideGloss[r.code],numberedBrief[r.code]?.[1]]:dhatuBrief[r.gloss];
+ return Array.isArray(sense)?glossHTML(...sense):''
+}
 function verbArticle(r,gr){
  if(!gr){
   const g=parseInt(r.code);return `<h3 class="lex">√${E(r.h)}　<span class="dev">${E(r.dev)}</span>　<span class="root-id-pill">詞根 ${E(r.code)}</span></h3>
-  <p class="spacer">${gramClass(g)}　${E(termMap['cl'+g][8])}</p><p class="spacer">Dhātupāṭha：${E(r.gloss)}　<strong>${E(sideGloss[r.code]||'')}</strong>　<small class="mono">SLP1 ${E(r.up)}</small></p>
+  <p class="spacer">${gramClass(g)}　${E(termMap['cl'+g][8])}</p><p class="spacer">Dhātupāṭha：${E(r.gloss)}　<strong>${verbGloss(r)}</strong>　<small class="mono">SLP1 ${E(r.up)}</small></p>
   <div class="verbgrid spacer">${grid(['現在 P','現在 Ā','未來','完成'],[r.forms.map((_,j)=>saShow(r,j))])}</div><p class="fine spacer">限此根號第三人稱單數（未套用使役等派生）；Vidyut 規則生成未必見於所有文獻。${source('vy')}</p>
   <div class="tags spacer">${readWord(r.h,'sa',r.h,r.code,'以此根號開表')} ${rootLinks(r)}</div>`
  }
@@ -371,7 +614,7 @@ async function verbPage(s,token){
   const lead=`<button type="button" class="linkword" data-verb="${i}">${E(gr?r.h:'√'+r.h)}</button>${gr?'':'<div class="dev">'+E(r.dev)+'</div>'}<small>${gr?(r.rank?'DCC #'+r.rank+' · ':'')+E(r.gloss):'<span class="mono">'+E(r.code)+'</span>'}</small>${rootLinks(r)?'<div>'+rootLinks(r)+'</div>':''}`;
   const attested=linksFor(l,r.h).filter(x=>x[0]&&(gr||r.code===(comparisonCodes[r.h]||ieVerb[r.h])||r.pie?.includes(x[0])));
   const linked=lead+(attested.length?'<small>'+attested.map(x=>pairLink(x,x[gr?2:1]+' · '+x[10],l)).join(' ')+'</small>':'');
-  return gr?[linked,...r.forms.map((_,j)=>ppShow(r,j))]:[linked,gramClass(parseInt(r.code)),E(r.gloss)+'<small>'+E(sideGloss[r.code]||'')+'</small>',...r.forms.map((_,j)=>saShow(r,j))]
+  return gr?[linked,...r.forms.map((_,j)=>ppShow(r,j))]:[linked,gramClass(parseInt(r.code)),E(r.gloss)+'<small>'+verbGloss(r)+'</small>',...r.forms.map((_,j)=>saShow(r,j))]
  });
  const note=gr?'優先顯示 DCC、LTRG 教材列形；其餘取直說式第一人稱單數候選（略去明標他方言者）；「推算」為規則生成，「未收」為資料缺口（不強造缺形）。':'根號與梵語釋文出自 Vidyut Dhātupāṭha；代表形屬文法規則生成，不等於實際文獻皆具 P／Ā 兩組。';
  view.innerHTML=top+`<section class="verbgrid"><div class="between">${pagelinks('verbs',{...o,l,scope},a.n,a.offset,a.limit)}<small>${fmt(a.n)} 列</small></div><p class="fine spacer">${note}</p>${rows.length?grid(columns,rows):'<p class="fine gap">無符合記錄，可清空篩選或至「詞形對讀」查其他人稱。</p>'}${rows.length>6?'<div class="spacer">'+pagelinks('verbs',{...o,l,scope},a.n,a.offset,a.limit)+'</div>':''}</section>`
@@ -406,26 +649,39 @@ function shortCellTag(b,k){
 
 // A gloss belongs to a headword (and, for a verb, to its particular root).
 // Never substitute the translation of its neighbour or a PIE gloss.
+const verbalSense={śru:'01.1092',sru:'01.1090',vṛt:'01.0862',vṛdh:'01.0863',vṛṣ:'01.0803'};
 function entryGloss(a,b){
- if(uninflected[a.l]?.includes(a.h)&&!b&&a.l==='sa')return [linksFor(a.l,a.h)[0]?.[4]||'','編者簡義'];
+ const brief=a.l==='gr'&&!a.dcc?greekBrief[a.h]:
+  a.l==='sa'&&!b?.d&&(!b||b.type==='decl'&&!b.kind)?sanskritBrief[a.h]:null;
+ if(Array.isArray(brief))return [brief[0],'編者簡義',brief[1]];
  const gloss=glossCard(a,b);
- if(gloss)return [gloss,a.l==='gr'?'DCC #'+a.dcc[0]+' · 繁中簡義':'編者簡義'];
+ if(gloss)return [gloss,a.l==='gr'?'DCC #'+a.dcc[0]+' · 繁中簡義':'編者簡義',
+   a.l==='gr'?a.dcc[2]:!b.d&&numberedBrief[b.src==='vy'?b.code:a.preferred]?.[1]];
  if(a.l==='sa'&&b?.type==='verb'&&b.src==='vy'){
   const root=a.verbs?.find(x=>x.code===b.code);
+  const sense=dhatuBrief[root?.gloss];
+  if(Array.isArray(sense)&&!b.d)return [sense[0],'Dhātupāṭha · 編者簡義',sense[1]];
   if(root?.gloss)return [root.gloss,'Dhātupāṭha'];
- }
- if(a.l==='sa'&&!a.differentRoot){
-  const clue=linksFor(a.l,a.h).find(r=>r[0]);
-  if(clue&&!a.verbs?.length&&['ṛkṣa','jñāta','pād','dāru','nava','uṣas','star','aśva','bhrātṛ','janas','śravas','vacas','yuga','cakra'].includes(a.h))return [clue[4],'編者簡義']
  }
  if(a.h==='madhu'&&b?.gen==='n'){
   const sense=a.d.find(r=>r[0]==='dc'&&r[2]?.includes('mead'));
-  if(sense)return [sense[2],'DCS']
+  if(sense)return ['蜂蜜、蜂蜜酒','DCS · 編者簡義','honey, mead']
  }
- const entries=a.d.filter(x=>x[2]&&!x[2].includes('Template:'));
+ const entries=a.d.filter(x=>x[2]&&!x[2].includes('Template:')&&!/[\uFFF0-\uFFFF]/u.test(x[2]));
  const first=entries.find(x=>x[0]===(a.l==='gr'?'wg':'dc'))||entries[0];
- if(first)return [first[2],src(first[0])];
+ if(first){
+  const key=first[0]==='dc'&&a.l==='sa'&&!a.differentRoot&&verbalSense[a.h];
+  const sense=key&&numberedBrief[key];
+  if(sense&&/^to /.test(first[2]))return [sense[0],'DCS · 編者簡義',sense[1]];
+  return [first[2],src(first[0])]
+ }
  return [hits.find(x=>x[0]===a.l&&x[1]===a.h)?.[3]||'尚無簡義，請查閱原典','']
+}
+
+function glossHTML(gloss,en,limit=95){
+ const short=s=>s.length>limit?s.slice(0,limit-1)+'…':s;
+ if(en)return `<span data-gloss-en="${E(short(en))}">${E(short(gloss))}</span>`;
+ return E(short(gloss))
 }
 
 function readingLine(b,k){
@@ -444,7 +700,9 @@ function parallelEntry(a,i){
  const missing=b&&k?statusOf(a,b,...k.split('-')):'';
  const label=!b&&uninflected[a.l]?.includes(a.h)?'此義為不變詞。':row?readingLine(b,k):!b?'尚無範式':missing&&missing!=='—'?missing:'未收對應格';
  const form=row&&!(isQuery&&b.type==='other'&&plain(a.q||'',a.l)===plain(a.h,a.l)&&plain(row[1],a.l)!==plain(a.h,a.l))?word(a,row):lemma;
- const [gloss,sourceName]=entryGloss(a,b);
+ const [gloss,sourceName,en]=entryGloss(a,b);
+ const original=sourceName&&!en&&!/[一-鿿]/.test(gloss);
+ const sourceGloss=!g&&b?.src==='vy'&&a.verbs?.find(v=>v.code===b.code)?.gloss;
  const j=g?mainpart(b):-1;
  const principal=g&&a.verbs?.length?j>=0?'第 '+(j+1)+' 主要形 · '+ppNames[j]:'六大主要形':'';
  const books=g?['lsj']:info.private?['mw','dc']:['dc'];
@@ -454,7 +712,7 @@ function parallelEntry(a,i){
  const explain=row?`<button data-side="${i}" data-witness="${E(row[1])}">查原文</button><button data-side="${i}" data-proof="${E(k)}">分析依據</button>`:'';
  const heading=`<${title} class="head-lemma" lang="${g?'grc':'sa-Latn'}">${form}</${title}>`;
  return `<section class="paired-word" data-queried="${isQuery}" aria-label="${names[a.l]}">
-  <div class="word-line">${heading}<span class="readinggloss">${E(gloss.length>95?gloss.slice(0,94)+'…':gloss)}</span></div>
+  <div class="word-line">${heading}<span class="readinggloss">${original?'<small class="gloss-origin">原文 · '+E(sourceName)+'</small>':''}${glossHTML(gloss,en)}</span></div>
   <div class="reading">${b&&['Epic','Homeric','Vedic','Ionic','Doric','Aeolic'].includes(b.period)?'<strong>'+E(b.period)+'</strong> · ':''}${independent?'<strong>獨立示例</strong> · ':''}${functional?'<strong>功能對應</strong> · ':''}${E(label).replace(' · ','<span class="reading-break"> · </span>')}</div>
   <div class="byline"><button class="goto-form" data-scroll-panel="${i}">${names[a.l]}<span class="lex">${lemma}</span></button>${bookLinks}</div>
   <details class="word-notes" name="entry-notes"><summary>${g?principal||'讀法與出處':'Pāṇini 與出處'}</summary>
@@ -462,7 +720,7 @@ function parallelEntry(a,i){
    ${principal?`<div class="pp-drawer">${miniPP(a.verbs[0],j)}<button type="button" data-side="${i}" data-vhead="0">查看六欄來源與詞幹</button></div>`:''}
    ${row?`<div class="lang-en">${E(englishLabel(b,k))}</div>`:''}
    ${!g&&row?tagLinks(b,k,row[1]):''}
-   ${b?.src==='vy'?`<span>Dhātupāṭha ${E(b.code)}</span>`:''}
+   ${b?.src==='vy'?`<span>Dhātupāṭha ${E(b.code)}${sourceGloss?' · <span lang="sa-Latn">'+E(sourceGloss)+'</span>':''}</span>`:''}
    <div class="tags">${explain}${a.verbs?.length?localLink('verbs',{l:a.l,q:a.h,scope:'all'},g?'動詞清單':'動詞根索引'):''}${g?'':localLink('terms',{},'術語索引')}</div>
    ${sourceName?`<p class="fine">${E(sourceName)}${gloss.length>95?' · '+E(gloss):''}</p>`:''}
    ${a.dcc?`<p>${E(a.dcc[2])}　${ext(dcclink,'Dickinson College Commentaries')}</p>`:''}

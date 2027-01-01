@@ -18,3 +18,10 @@ function api(name,params={}){
   engine.postMessage({id,name,ed,params});
  });
 }
+function prepareChoice(list){
+ if(typeof navigator==='undefined'||navigator.connection?.saveData)return;
+ const first=list[0].hit;
+ const [l,h]=first;
+ const peer=fromRel({l,h,b:linksFor(l,h)})?.[0];
+ api('prepare',{heads:[[l,h],peer].filter(x=>x?.[1])}).catch(()=>{});
+}

@@ -48,6 +48,9 @@ async function main(){
    assert.equal(heads.length,2,q);assert(heads.includes('εἶμι')&&heads.includes('εἰμί'))
   }
   assert.equal((await choices('ἔλαβον')).length,1);
+  const heard=await choices('zrU');
+  assert(heard.some(x=>x.root?.[1]==='01.1092'));
+  assert(heard.some(x=>x.hit[1]==='śru'&&x.all));
   const bhavati=await choices('bhavati');
   for(const c of ['01.0001','10.0382']){
    const item=bhavati.find(x=>x.root?.[1]===c);
@@ -130,6 +133,12 @@ async function main(){
     if(ed==='study')items.push([g,s,grade,p,label,note,raw.map(([n,w])=>n+' '+w).join(' · '),refs.map(([u,t])=>'['+t+']('+u+')').join(' · '),literature.map(([id,b])=>id+' '+b).join(' / ')]);
    }
   }
+  for(const a of ps.values()){
+   const [zh,,en]=ui.entryGloss(a,a.groups[a.i]);
+   assert.match(zh,/[一-鿿]/,a.h+' Chinese gloss');
+   assert.doesNotMatch(en||use('Languages').english(zh),/[一-鿿]/,a.h+' English gloss')
+  }
+  console.log(ed,'bilingual default glosses',ps.size);
   assert.equal(forms,104);assert.equal(warnings.length,0,JSON.stringify(warnings));
   console.log('both have groups',forms,'top hit differs',JSON.stringify(warnings));
   console.log('family spellings',[1,2].map(i=>new Set(families.flatMap(r=>r[i].map(v=>v[0]))).size));
