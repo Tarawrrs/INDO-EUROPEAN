@@ -161,3 +161,9 @@ The derived dictionary tables, transliterations, XML record extracts and search 
 Universal Dependencies contributors, Giuseppe G. A. Celano and Daniel Zeman. [UD Ancient Greek Perseus](https://github.com/UniversalDependencies/UD_Ancient_Greek-Perseus/tree/b4bac91d2e3ab80cf7ba8c117d35c1656b345086), derived from the [Ancient Greek and Latin Dependency Treebank 2.1](https://github.com/PerseusDL/treebank_data/tree/master/v2.1/Greek). See [original credits](UD-README.md) and [license](UD-license.txt). The sentence and token extracts with normalized morphology in ud.db are supplied under [CC BY-NC-SA 2.5 Generic](https://creativecommons.org/licenses/by-nc-sa/2.5/legalcode.en).
 
 以上非商業資料及其改作須保留作者、連結、變更說明與各層相同方式分享條款。其餘獨立資料的授權沒有改變。未收錄 Eulexis 的 analyses_gr.txt 及其分析。內容僅供參考，原作者與各機構並未背書。
+
+## 線上對照索引
+
+英語 Wiktionary 貢獻者經 [Kaikki](https://kaikki.org/) 取得的 PIE 後裔與希、梵詞源記錄，依原始祖形拼法篩出具備雙側資料的組別，再按原頁分列和註明本站可開啟的拼法。`site/families.js` 衍生索引沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，可於各候選詞旁回到來源。字形相同、同頁收錄及同一祖形標目都不保證同源。
+
+[IE-CoR / Lexibank](https://doi.org/10.5281/zenodo.23183358) v1.2.1，Heggarty、Anderson、Scarborough，CC BY 4.0。新增原吠陀語形、同源組轉引書目定位、本站查表對應與編輯註解。證據分級及檢索標目出自本專案。[UT Austin Linguistics Research Center 的 IELEX](https://lrc.la.utexas.edu/guides/lex_user) 按 etymon 編號連回查證處，未收錄該站辭典全文。編者依各條所列比較文法或詞族索引撰寫導讀。

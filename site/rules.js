@@ -70,6 +70,9 @@ function matchGroup(from,other){
  other.groups.forEach((g,i)=>{
   if(g.type!==from.type)return;
   let fit=g.rate/2;
+  if(other.preferred&&g.src==='vy'&&g.code!==other.preferred)return;
+  if(other.l==='sa'&&typeof nominalGenders!=='undefined'&&nominalGenders[other.h]===g.gen)fit+=42;
+  if(other.h==='star'&&g.src==='rv'&&g.gen==='f')fit+=80;
   for(const [k,p] of Object.entries({ten:80,mood:45,voice:32,d:32,kind:48,gen:15})){
     if(from[k]===g[k])fit+=p;
     else if(k==='voice'&&((from[k]==='mp'&&['mid','pass'].includes(g[k]))||(g[k]==='mp'&&['mid','pass'].includes(from[k]))))fit+=p*.8

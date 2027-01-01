@@ -91,6 +91,8 @@ def finish():
  assert all(n in ix for n in ['forms','cgr','csa','cpie','pass','split','vstudygr','vstudysa','vopengr','vopensa'])
  save('index',ix)
  shutil.copytree(src/'data/legal',out/'licences',dirs_exist_ok=True)
+ # Include attribution for editorial links and the derived family index.
+ shutil.copyfile(repo/'data/legal/NOTICE.md',out/'licences/NOTICE.md')
  for file in (repo/'site').iterdir():
   if not file.is_file() or file.name.startswith('.'):continue
   if file.suffix not in ['.js','.html']:shutil.copyfile(file,out/file.name);continue
@@ -108,6 +110,10 @@ def finish():
   (out/file.name).write_text(body)
  # Keep cached scripts and styles in sync with the page across UI releases.
  import hashlib
+ # The worker imports roman.js. Change both URLs when either file changes.
+ worker=(repo/'web/engine.js').read_bytes()+(out/'roman.js').read_bytes()
+ client=out/'ui.js'
+ client.write_text(client.read_text().replace('__WORKER_VERSION__',hashlib.sha256(worker).hexdigest()[:12]))
  def version(match):
   asset=match[2]
   digest=hashlib.sha256((out/asset).read_bytes()).hexdigest()[:12]

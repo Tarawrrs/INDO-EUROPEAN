@@ -127,7 +127,23 @@ const Roman = (() => {
   if(lang==='gr')return (q.startsWith('h')&&w.normalize('NFD').includes('\u0314')?1:0);
   return Number(q.includes('sh')&&/[śṣ]/.test(w))+Number(q.includes('ri')&&/[ṛṝ]/.test(w))+Number(/aa|ii|uu/.test(q)&&/[āīū]/.test(w))
  }
+ // Whitney §756a: prach forms pṛcchá-. DCS and the Dhātupāṭha index
+ // use pracch. Preserve the shorter dictionary head as a separate result.
  async function lookup(input,read){
+  const result=await lookupRaw(input,read);
+  if(input.lang==='gr'||input.lang==='pie')return result;
+  const key=result.q?.normalize().replace(/^√/,'');
+  if(!['prach','pṛcchati','pracch'].includes(key))return result;
+  let hits=result.hits.slice(),target=hits.find(x=>x[0]==='sa'&&x[1]==='pracch'&&x[2]>=100);
+  if(key==='prach'&&!target){
+   const roots=await read({lang:'sa',q:'pracch'});
+   target=roots.hits.find(x=>x[1]==='pracch');
+   if(target)target=[...target,'pracch','alias'];
+  }
+  if(!target)return result;
+  return {...result,hits:[target,...hits.filter(x=>x!==target)]}
+ }
+ async function lookupRaw(input,read){
   const original=(input.q||'').trim().normalize(),lang=input.lang||'auto';
   if(!original||!['auto','sa','gr'].includes(lang))return read(input);
   // Preserve the Sanskrit root marker and sandhi syntax. Do not apply the

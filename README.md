@@ -8,6 +8,8 @@
 
 開啟即用，預設為 22 層非商業版。可以從 [ἔλαβον](https://indo-european.ex-libris.workers.dev/#study?q=ἔλαβον)、[ददाति](https://indo-european.ex-libris.workers.dev/#study?q=ददाति)、[MW 的 dā](https://indo-european.ex-libris.workers.dev/#dictionary?book=mw&h=dā) 或 [資料與覆蓋](https://indo-european.ex-libris.workers.dev/#evidence) 開始。
 
+**[希梵對照總表](https://indo-european.ex-libris.workers.dev/#roots?view=pairs)**　[逐對書目與查證說明](COMPARISONS.md) 收錄 115 對詞源對照，含有條件和有異說者。另可選讀 [17 類構詞](https://indo-european.ex-libris.workers.dev/#roots?view=pairs&mode=P) 或從 [816 組社群線索](https://indo-european.ex-libris.workers.dev/#roots?view=pairs&mode=D) 逐側回查。可試 [prach](https://indo-european.ex-libris.workers.dev/#study?q=prach&l=sa) 及 [ἵππος](https://indo-european.ex-libris.workers.dev/#study?q=ἵππος&l=gr)。原始詞典、編輯對讀與待核候選分列。
+
 **對讀兩個詞形**　查 [δίδομεν](https://indo-european.ex-libris.workers.dev/?ui=zh#study?q=δίδομεν) 時，兩欄各列所選詞形、簡義和文法分析。點詞頭跳到該語表格，方向鍵移動焦點，Enter 選格。點 LSJ、MW 或 DCS 可展開原典，「返回所選格」保留對讀位置。
 
 **辨別同形詞**　查 [ἔλαβον](https://indo-european.ex-libris.workers.dev/?ui=zh#study?q=ἔλαβον) 可切換第一人稱單數和第三人稱複數。旁列的 √chid 用來比較兩語現在詞幹的鼻音中綴，兩詞的意思分別是「拿、獲得」和「切斷」。展開主要詞形或 Pāṇini 術語可讀各自的語法與來源。

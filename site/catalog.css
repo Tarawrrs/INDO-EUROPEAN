@@ -871,3 +871,43 @@ dialog .detailpp .widegrid td:nth-child(2) { min-width: 155px; }
  #verbForm:has(#verbScript) { grid-template-columns:minmax(0,1fr) 82px auto; }
  #verbForm:has(#verbScript) a { padding-inline:0; }
 }
+
+/* Short entries share the dictionary's baseline and wrapping rules. */
+.pair-nav,.pair-head,.sides,.member,.ask-guide{display:flex;gap:6px 20px;align-items:baseline;flex-wrap:wrap}
+.pair-nav,.ask-guide{margin-block:12px 18px}
+.pair-row,.formation{padding:15px 0;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+.pair-row:last-child,.formation:last-child{border-bottom:1px solid var(--rule)}
+.pair-head b,.pair-head .lookupLink,.member .lookupLink,.member b{font:25px/1.4 var(--ser)}
+.pair-head .grade{margin-left:auto}
+.grade,.ask-guide,.pair-cites .fine,.formation small{font-size:14px;color:var(--dim)}
+.pair-row summary,.formation summary,.ask-guide summary{color:var(--accent);padding:6px 0;cursor:pointer}
+.formation summary{font-weight:600}
+.formation small{margin-left:12px;font-weight:400}
+.pair-row p,.formation p,.ask-guide p{margin:6px 0;max-width:76ch}
+.member{gap:3px 10px;line-height:1.8}
+.sides>div{flex:1 1 240px;min-width:0}
+.ask-guide{column-gap:9px}
+.ask-guide details[open]{width:100%}
+#pairForm>*{min-width:0;max-width:100%}
+@media(max-width:680px){
+ .pair-head{gap:3px 10px}
+ .pair-head b{flex-basis:100%}
+ .pair-row .tags{margin-block:6px}
+ .member{padding:5px 0}
+ .pair-nav a,.member small a,.pair-row .tags a,.pair-cites a{display:inline-flex;align-items:center;min-height:38px}
+ #pairForm{display:flex;flex-wrap:wrap}
+ #pairForm input{flex:1 0 100%}
+ #pairForm select{flex:1 1 140px}
+ .ask-guide{margin:0 0 10px;line-height:1.6}
+}
+
+.parallel-caption{font-size:14px;color:var(--ochre);margin:4px 0 10px}
+@media(max-width:680px){
+ [data-route=evidence] .pair-totals .widegrid tr{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:6px}
+ [data-route=evidence] .pair-totals .widegrid td{overflow-wrap:anywhere}
+}
+
+.family-chooser{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px}
+.family-chooser select{flex:0 1 210px;max-width:100%;min-height:40px;font:20px var(--ser)}
+.family-chooser button{min-height:40px}
+@media(max-width:600px){.family-chooser select{flex:1 1 35%;min-width:0}}

@@ -37,3 +37,16 @@ npx wrangler@4.172.1 deploy --assets ./dist --name indo-european --compatibility
 ```
 
 瀏覽器需支援 Web Workers、DecompressionStream 和現代 JavaScript。不同版本共用部分分片，網站整體受 NC22 各層的授權限制。選擇 19 層只會改變顯示與檢索範圍。若要單獨散布 19 層資料，請使用 Base19 發行包。
+
+## 詞源與構詞對照驗收
+
+`site/atlas.js` 的定位碼 Y、L、S、W 分別對應 Lundquist & Yates 的 PDF 頁次、UT Austin IELEX 的詞族號、Smyth 和 Whitney 的文法節號。IE-CoR 的原拼和轉引書目依 Lexibank v1.2.1 的 forms 和 cognatesets 記錄。每次改資料應核對等級、同形詞和跨期查表對應。組件按相同詞頭去重，保留重複來源和異說。形態分析與原始辭典沿用 NC22，對照索引在顯示層共用，不修改發行包中的 SQLite。
+
+```sh
+python3 tools/lineages.py ../ie-web-build/INDO-EUROPEAN-NC22/data/open > site/families.js
+python3 web/build.py ../ie-web-build finish
+node web/interface.cjs ../ie-web-build/dist
+node web/comparisons.cjs ../ie-web-build/dist COMPARISONS.md
+```
+
+最後一步分別讀取兩版的實際資料，檢查每對的雙向入口、來源、PIE 標目、同形根防誤接和雙側形態覆蓋。Markdown 說明取自 `web/comparison-intro.md`。調整詞對後請同步檢查說明數字與測試基準。

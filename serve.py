@@ -10,7 +10,7 @@ from urllib.parse import parse_qs,urlparse
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 SITE=ROOT/'site'
 FILES={'/':('index.html','text/html'),'/index.html':('index.html','text/html'),'/ui.css':('ui.css','text/css'),'/ui.js':('ui.js','text/javascript'),'/rules.js':('rules.js','text/javascript'),'/glyph.woff2':('glyph.woff2','font/woff2'),'/gentium.ttf':('gentium.ttf','font/ttf'),'/devanagari.ttf':('devanagari.ttf','font/ttf')}
-for asset in ('roman.js','english.js','languages.js','catalog.js','grammar.js','catalog.css'):
+for asset in ('atlas.js','families.js','compare.js','roman.js','english.js','languages.js','catalog.js','grammar.js','catalog.css'):
  FILES['/'+asset]=(asset,'text/css' if asset.endswith('css') else 'text/javascript')
 class App(BaseHTTPRequestHandler):
  def log_message(self,*args):pass

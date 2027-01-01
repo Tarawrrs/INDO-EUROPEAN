@@ -56,7 +56,7 @@ function buildHistoryState(){
   if(sheet!=='morph')saveCurrentBookScroll();
   Object.assign(base,{
    query,typed,lang,sheet,originalSide,bookSide,focus,picked,pinned,rel,
-   panelSpecs:panels.map(p=>({l:p.l,h:p.h,q:p.q,groupKey:p.groups[p.i]?.key||''})),
+   panelSpecs:panels.map(p=>({l:p.l,h:p.h,q:p.q,other:p.alternates?.length===0,groupKey:p.groups[p.i]?.key||''})),
    bookState:{...bookState}
   });
  }else if(route==='roots'){
@@ -86,6 +86,7 @@ async function restoreReadState(st,token){
  for(const spec of st.panelSpecs){
   const a=await panel(spec.l,spec.h,spec.q||'');
   if(token!==queryID)return false;
+  if(spec.other&&a.alternates?.length){a.groups=a.alternates;a.alternates=[];a.versions=uniq(a.groups.map(g=>g.layer));a.b=[]}
   const idx=a.groups.findIndex(g=>g.key===spec.groupKey);
   if(idx>=0)a.i=idx;
   restored.push(a);
@@ -96,7 +97,7 @@ async function restoreReadState(st,token){
  picked=st.picked||'';
  pinned=Boolean(st.pinned);
  typed=st.typed||typed;
- rel=st.rel??panels[originalSide]?.b?.[0]??null;
+ rel=st.rel?.[10]?st.rel:pinned?null:panels[originalSide]?.b?.[0]??null;
  bookState=st.bookState?{...st.bookState}:{};
  const wantedSheet=st.sheet==='mw'&&!info.private?'dc':(st.sheet||'morph');
  bookSide=panels[st.bookSide]?st.bookSide:originalSide;
@@ -121,7 +122,8 @@ async function load(){
  if(['study','open'].includes(s.get('ed')))ed=s.get('ed');
  if(key==='study'||key==='open')ed=key;
  if(!info||info.private!==(ed==='study')){
-  info=await api('info');if(token!==queryID)return;
+  const fresh=await api('info');if(token!==queryID)return;
+  info=fresh;atlas=buildAtlas(info);
   for(const [zh,en] of info.glossPairs||[])Languages.register(zh,en);
   ed=info.private?'study':'open';
   $('#edition').value=ed;
@@ -175,7 +177,7 @@ async function load(){
  }
  if(route==='roots'){
   if(canRestore){rootFilter=st.rootFilter||'';rootMode=st.rootMode||'';rootPage=st.rootPage||0}
-  await roots(token);
+  if(s.get('view')==='pairs')pairsPage(s);else await roots(token);
   if(token!==queryID)return;
   window.scrollTo(0,canRestore?(st.scrollY||0):0);
   saveHistoryState();
@@ -200,7 +202,7 @@ async function load(){
  $('#view').setAttribute('aria-busy','true');
  $('#live').textContent=`正在查詢「${query}」…`;
 
- let data=await api('search',{q:query,lang});
+ let data=compareSearch(await api('search',{q:query,lang}),query,lang);
  if(token!==queryID)return;
  hits=data.hits;parts=data.parts;typed=data.q||query;backLinks=data.related||[];
  let forced=s.get('h');
@@ -245,7 +247,7 @@ async function load(){
 }
 
 async function panel(l,h,q,t=''){
- let a=await api('article',{lang:l,h});if(a.dcc)Languages.register(a.dcc[1],a.dcc[2]);a.groups=grouped(a,q,t);a.i=0;a.q=q;
+ let a=await api('article',{lang:l,h});if(a.dcc)Languages.register(a.dcc[1],a.dcc[2]);a.b=linksFor(l,h);a.groups=rankedSeries(a,q,t);a.i=0;a.q=q;
  if(q)for(const b of a.groups)for(const rows of Object.values(b.cells))if(rows.length>1)rows.sort((x,y)=>Number(plain(y[1],l)===plain(q,l))-Number(plain(x[1],l)===plain(q,l)));
  a.versions=uniq(a.groups.map(g=>g.layer));return a
 }
@@ -259,6 +261,7 @@ async function choose(hit,q,t='',token=++queryID,code='',show=''){
  let a=await panel(hit[0],hit[1],q,t);if(token!==queryID)return;
  if(hit[7]&&typed!==q){parts=[];backLinks=[]}
  typed=q||typed;
+ resolvePair(a,current().s);
  panels=[a];pinned=false;rel=a.b[0];focus=0;bookState={};
  if(code&&a.groups.some(x=>x.code===code&&x.src==='vy')){
   const v=a.groups.findIndex(x=>x.code===code&&x.src==='vy'&&x.type==='verb'&&!x.d&&(x.hit>=135||x.ten==='prs'&&x.mood==='ind'&&x.voice!=='pass'));
@@ -275,7 +278,7 @@ async function choose(hit,q,t='',token=++queryID,code='',show=''){
  sheet=a.l==='pie'?'morph':show==='auto'?getbook(a.l):info.books.books[show]?show:'morph';
  const b=a.groups[a.i];picked=b?.sel||'';
  if(code&&b&&b.type==='verb'&&b.code===code&&!picked)picked=b.cells['3-sg']?'3-sg':'';
- if(!picked&&b){picked=(a.l==='sa'?['nom-sg','3-sg','1-sg']:['1-sg','nom-sg','3-sg']).find(k=>b.cells[k])||Object.keys(b.cells)[0]}
+ if(!picked&&b){picked=(a.l==='sa'?['nom-sg','3-sg','1-sg','nom-du','nom-pl']:['1-sg','nom-sg','3-sg','nom-du','nom-pl']).find(k=>b.cells[k])||Object.keys(b.cells)[0]}
  sync();trail();
  $('#live').textContent='';
  $('#view').removeAttribute('aria-busy');
@@ -288,6 +291,7 @@ function sync(){
  const g=panels[focus]?.groups[panels[focus]?.i];
  let changed=false;
  for(const [i,b] of panels.entries())if(i!==focus){
+  if(panels[focus]?.l==='pie')continue;
   const best=matchGroup(g,b);
   if(best>=0&&b.i!==best){b.i=best;changed=true}
  }
@@ -360,7 +364,7 @@ function readings(rows){
 }
 function family(a){
  let s=a.families.map(([p,g,sa,la])=>`<div class="entry"><div>${jump(p,p,'pie')}</div>${g.length?'<div><small>Greek</small> '+g.map(x=>jump(x,x,'gr')).join(' ')+'</div>':''}${sa.length?'<div><small>Sanskrit</small> '+sa.map(x=>jump(x,x,'sa')).join(' ')+'</div>':''}${la.length?'<div class="lex"><small>Latin</small> '+E(la.join(' · '))+'</div>':''}</div>`).join('');
- return s?`<details class="info"><summary>詞族與派生候選（${a.families.length} 組）</summary><p class="fine">出自 Wiktionary 詞源與後裔記錄，屬待核候選，每項須獨立比對。${source('wp')}</p>${s}</details>`:''
+ return s?`<details class="info"><summary>詞族與派生候選（${a.families.length} 組）</summary><p class="fine">出自 Wiktionary 詞源與後裔記錄，屬待核候選，每項須獨立比對。${source('wp')} · D · ${atlasTab('D',a.h,'待核詞族',true)}</p>${s}</details>`:''
 }
 function entry(a){
  return `<details class="info" ${!a.groups.length?'open':''}><summary>收錄辭典摘要（${a.d.length}）</summary>${a.d.map(([id,pos,g,text,ref,u])=>`<div class="entry"><div class="tags"><span class="badge">${E(pos||'詞條')}</span> ${ext(u,src(id))}</div><div class="fine">${E(ref)}</div><p class="definition">${E(text||g)}</p></div>`).join('')||'<p class="fine">收有形態資料，尚無同拼詞頭釋義。</p>'}${a.l==='sa'?'<p class="spacer">'+ext('https://www.sanskrit-lexicon.uni-koeln.de/scans/MWScan/2020/web/index.php','查 Cologne MW 原站')+'</p>':''}</details>`
@@ -459,10 +463,11 @@ function drawPanel(a,i){
   <div class="folio-links">
    ${!isQueried&&panels.length>1?`<button type="button" class="back-to-queried" data-scroll-panel="${originalSide}">回到${E(names[panels[originalSide].l])}</button>`:''}
    <button type="button" data-act="switch">換詞</button>
+   ${a.alternates?.length?`<button data-act="other-senses" data-side="${i}">同拼其他形式</button>`:''}
    ${b?`<button data-list="${i}">全部 ${fmt(a.groups.length)}</button>`:''}
   </div>
  </div>
- ${b?groupSelector(a)+drawMatrix(a,i,b):'<p class="fine gap">此拼寫收有詞條或原文，尚無獨立範式表；請查看下方辭典或切換資料版本。</p>'}
+ ${!b&&uninflected[a.l]?.includes(a.h)?'<p class="fine gap">此義為不變詞。</p>':b?groupSelector(a)+drawMatrix(a,i,b):'<p class="fine gap">此拼寫收有詞條或原文，尚無獨立範式表；請查看下方辭典或切換資料版本。</p>'}
  ${entry(a)}${family(a)}
  ${a.l!=='pie'?`<details class="info"><summary>原文詞位（${fmt(Object.values(a.count).reduce((v,x)=>v+x,0))}）</summary><div class="tags spacer">${Object.entries(a.count).filter(([,n])=>n).map(([id,n])=>'<button type="button" class="mini" data-only="'+id+'" data-witness="">'+E(src(id))+' · '+fmt(n)+'</button>').join('')}</div>${readings(a.x.slice(0,5))}<div class="spacer"><button type="button" class="mini" data-witness="">瀏覽全部用例</button></div></details>`:''}
  </article>`
@@ -471,22 +476,28 @@ function drawPanel(a,i){
 function draw(){
  if(!panels.length)return;
  panels.forEach(resolveHomonym);
- const mismatched=panels.some(a=>a.differentRoot)&&!pinned;
+ const mismatched=rel?.[10]!=='P'&&panels.some(a=>a.differentRoot)&&!pinned;
  const [p,g,s,la,gl,id,typ,note,ref,stamp]=(mismatched?null:rel)||[];
  const badgeCls=mismatched?'badge-warn':pinned&&typ==='pattern'?'badge-parallel':pinned?'badge-pinned':!rel?'':!p?'badge-parallel':'badge-cognate';
- const title=mismatched?'同拼異根（暫停原詞族）':pinned&&typ==='pattern'?'構詞平行（不同祖根）':pinned?'自選對照（不表同源）':!rel?'單語詞條':!p?'構詞平行（不同祖根）':typ==='ie'?'IE-CoR 同源候選':'同源詞族';
+ const grade=rel?.[10];
+ const title=grade==='D'?'自選詞族候選':mismatched?'同拼異根（暫停原詞族）':grade==='P'?'構詞平行':pinned?'自選對照（不表同源）':!rel?'單語詞條':'詞源對照';
  const barNoteText=mismatched?'目前所選根號或動詞類別不同，已暫停原先詞族判定；保留並排供核對。':note?note:pinned?'自選並排僅供格位比讀，不代表具有共同詞源。':'尚未指定可靠同源配對；可展開詞族候選、開構詞對照，或點「換詞」自選第二個詞。';
- const path=!pinned?comparisonPath(g):'';
+ const origin=panels[originalSide],related=linksFor(origin.l,origin.h).filter(x=>x[0]);
+ const path=!pinned&&grade!=='D'&&typ!=='pattern'?comparisonPath(g):'';
+ const candidates=familyMatches(origin.l,origin.h);
+ const indexLink=candidates.length?atlasTab('D',origin.h,'待核詞族',true):'';
+ const relatedLink=related.length>1?atlasTab('',origin.h,'其他詞源對照',true):'';
+ const showGrade=grade&&grade!=='P'&&!mismatched?'<span class="grade">'+grade+' · '+gradeNames[grade]+'</span>':'';
+ const gradeInfo=grade&&!mismatched?citeRow(rel)+evidenceKey():'<p>'+E(barNoteText)+'</p>';
  const relationLabel=gl==='鼻音中綴'?'現在詞幹的鼻音中綴':gl;
  const actions=`${panels.some(a=>a.l!=='pie')?'<button data-act="parallel">構詞對照</button>':''}${pinned?'<button data-act="restore">恢復自動對照</button>':'<button data-act="compare">自選並排</button>'}`;
  let bar=(panels[0].l==='pie'?`<h1 class="proto-head">${E(panels[0].h)}</h1>`:'')+`<section class="relation">
   <div class="relation-line">
-   <strong class="${badgeCls}">${title}</strong>${p?jump(p,p,'pie'):''}${relationLabel?'<span>'+E(relationLabel)+'</span>':''}
-   <div>${path}${actions}</div>
+   <strong class="${badgeCls}">${title}</strong>${showGrade}${p?(grade==='D'?atlasTab('D',p,p,true):jump(p,p,'pie')):''}${relationLabel?'<span>'+E(relationLabel)+'</span>':''}
+   <div>${path}${relatedLink}${indexLink}${actions}</div>
   </div>
   <details><summary>對照說明與依據</summary>
-   <p>${E(barNoteText)}</p>
-   <div class="tags">${la?'<span class="lex">Lat. '+E(la)+'</span>':''}${ref?ext(ref,typ==='ie'?'IE-CoR '+id:'比較依據'):''}${stamp?ext('https://www.youtube.com/watch?v=m-qr4a-m8CM&t='+stamp+'s','影片 '+Math.floor(stamp/60)+':'+String(stamp%60).padStart(2,'0')):''}</div>
+   ${gradeInfo}<div class="tags">${la?'<span class="lex">Lat. '+E(la)+'</span>':''}${atlasTab()}</div>
   </details>
  </section>`;
  if(panels.length===3)bar+=`<div class="columns single">${drawPanel(panels[0],0)}</div><h2 class="gap">希臘語與梵語反映</h2>`;
@@ -555,18 +566,20 @@ function classes(){
   return `<div class="classrow"><b>${E(cat)}</b><div class="tags">${words.map(x=>jump(x)).join('')}</div></div>`
  }).join('')}</section>`).join('');
  $('#view').innerHTML=heading('構詞索引','從典型詞形進入完整變化表，再切換來源、時期、詞幹系統與語態。')+
- `<section class="notesIndex"><h2>從詞形追到詞幹（12 篇專題對讀）</h2><div class="notes-grid">${notes.map((v,j)=>`<button type="button" data-path="${j}"><span>${E(v.short)}</span><span class="note-g">${E(v.g)}</span></button>`).join('')}</div></section>
- <div class="columns">${content}<section class="index-section"><h2>從原文與語境出發</h2>${[['重音與多解','εἰμί','εἶμι','ἔλυον','τίς','τις','πότε','ποτε'],['前綴與增音','ἀπέδωκα','κατέλιπον','ἔστην','ἔστησα'],['融合與省音','κἀγώ','τἀγαθά','δ᾽ ἐγώ'],['連音 sandhi','rāmo ’sti','रामो ऽस्ति','devendra'],['吠陀重音','dádāti','bhárati','ásti'],['影片 15′55″','φαίνω','φανῶ','ἔφηνα']].map(([t,...qs])=>`<div class="classrow"><b>${t}</b><div class="tags">${qs.map(x=>jump(x)).join('')}</div></div>`).join('')}</section></div>
+ `<div class="tags">${atlasTab()} ${atlasTab('P','','構詞平行')}</div><section class="notesIndex"><h2>從詞形追到詞幹（12 篇專題對讀）</h2><div class="notes-grid">${notes.map((v,j)=>`<button type="button" data-path="${j}"><span>${E(v.short)}</span><span class="note-g">${E(v.g)}</span></button>`).join('')}</div></section>
+ ${formationsPage()}<div class="columns">${content}<section class="index-section"><h2>從原文與語境出發</h2>${[['重音與多解','εἰμί','εἶμι','ἔλυον','τίς','τις','πότε','ποτε'],['前綴與增音','ἀπέδωκα','κατέλιπον','ἔστην','ἔστησα'],['融合與省音','κἀγώ','τἀγαθά','δ᾽ ἐγώ'],['連音 sandhi','rāmo ’sti','रामो ऽस्ति','devendra'],['吠陀重音','dádāti','bhárati','ásti'],['影片 15′55″','φαίνω','φανῶ','ἔφηνα']].map(([t,...qs])=>`<div class="classrow"><b>${t}</b><div class="tags">${qs.map(x=>jump(x)).join('')}</div></div>`).join('')}</section></div>
  <section class="section-block"><h2>沿著詞幹重建</h2><p>先在單語內部排出不同系統並辨認交替，再引入他語對讀；同源詞族與構詞平行分開標示。</p><div class="bridge-list">`+
  info.bridges.map(([g,s,p,gl,n,ref,sec])=>`<article class="bridge-item"><div class="tags"><strong>${E(gl)}</strong>${jump(g)}${jump(s,'√'.repeat(!['pitṛ','mātṛ','duhitṛ','phala','deva'].includes(s))+s)}${p?jump(p,p,'pie'):'<span class="badge badge-parallel">構詞平行</span>'}${comparisonPath(g)}${ext(ref,'依據')}${sec?ext('https://www.youtube.com/watch?v=m-qr4a-m8CM&t='+sec+'s','影片 '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')):''}</div><p>${E(n)}</p></article>`).join('')+'</div></section>'
 }
 
 /* ===== Tab 6: PIE Roots (C4) ===== */
 async function roots(token){
- let data=rootRows.length?rootRows:await api('roots');if(token!==queryID)return;rootRows=data;
+ let data=rootRows.length?rootRows:await api('roots');if(token!==queryID)return;rootRows=data.slice();
+ for(const r of atlas.direct)if(!rootRows.some(x=>x[1]===r[0]))rootRows.push(['guide',r[0],'詞源對照',r[4],r[0]]);
  $('#view').innerHTML=heading('PIE 詞族與重建','星號表示構擬形式；詞根、詞幹與完整屈折形各有證據層次，編者對讀、IE-CoR 與社群候選分層標示。')+
- `<section class="section-block"><div class="shelfForm"><input class="filter" id="rootInput" type="search" aria-label="搜尋重建詞與英文義項" placeholder="*deh₃-、bher、father、父親" value="${E(rootFilter)}"><select id="rootMode" aria-label="重建資料層">${opt('','全部來源',rootMode==='')}${opt('ed','專題對讀',rootMode==='ed')}${opt('ie','IE-CoR',rootMode==='ie')}${opt('wp','社群候選（待核）',rootMode==='wp')}${opt('root','只看 root',rootMode==='root')}</select></div><div id="rootList"></div></section>
- <section class="section-block"><h2>Attic × 早期吠陀語（IE-CoR 交集）</h2><p>共 ${info.ie.length} 筆同源組交集；點組號可核對原始記錄。右欄保留正規化轉寫，可能帶屈折形。</p>${grid(['祖形','Greek','Sanskrit','Latin','概念','組號'],info.ie.map(([p,g,s,l,t,n])=>[jump(p,p,'pie'),jump(g),jump(s,s,'sa'),E(l),E(t),ext('https://iecor.clld.org/cognatesets/'+n,n)]))}</section>`;
+ `<div class="pair-nav">${atlasTab()} ${atlasTab('P','','構詞平行')} ${atlasTab('D','','待核詞族')}</div>
+ <section class="section-block"><div class="shelfForm"><input class="filter" id="rootInput" type="search" aria-label="搜尋重建詞與英文義項" placeholder="*deh₃-、bher、father、父親" value="${E(rootFilter)}"><select id="rootMode" aria-label="重建資料層">${opt('','全部來源',rootMode==='')}${opt('ed','專題對讀',rootMode==='ed')}${opt('ie','IE-CoR',rootMode==='ie')}${opt('wp','社群候選（待核）',rootMode==='wp')}${opt('root','只看 root',rootMode==='root')}</select></div><div id="rootList"></div></section>
+ <section class="section-block"><h2>Attic × 早期吠陀語（IE-CoR 交集）</h2><p>共 ${info.ie.length} 筆同源組交集；點組號可核對原始記錄。梵語欄保留吠陀字形，點選開啟對應詞頭。</p>${grid(['祖形','Greek','Sanskrit','Latin','概念','組號'],info.ie.map(([p,g,s,l,t,n])=>[jump(n==='5015'?'*ǵʰés-':p,p,'pie'),readWord(n==='5058'?'σκιά':g,'gr',n==='5058'?'σκιά':g,'',g),readWord(ieIndex.get(String(n))?.[1]||s,'sa',ieIndex.get(String(n))?.[1]||s,'',ieSources[n][0]),E(l),E(t),ext('https://iecor.clld.org/cognatesets/'+n,n)]))}</section>`;
  $('#rootInput').oninput=()=>{rootFilter=$('#rootInput').value;rootPage=0;drawRoots(0);saveHistoryState()};
  $('#rootMode').onchange=()=>{rootMode=$('#rootMode').value;rootPage=0;drawRoots(0);saveHistoryState()};
  drawRoots(rootPage)
@@ -576,7 +589,7 @@ function drawRoots(n=0){
  const q=fold(rootFilter),f=rootMode;
  let list=rootRows.filter(([id,h,t,g,k])=>(!f||f===id||f==='root'&&t.includes('root'))&&(!q||fold(h+' '+g).includes(q)));
  const pager=`<div class="between spacer"><span class="fine">${fmt(list.length)} 筆 · ${list.length?n+1:0}–${Math.min(n+60,list.length)}</span><div class="tags"><button type="button" class="mini" data-page="${n-60}" ${n?'':'disabled'}>← 上頁</button><button type="button" class="mini" data-page="${n+60}" ${n+60<list.length?'':'disabled'}>下頁 →</button></div></div>`;
- $('#rootList').innerHTML=pager+'<div class="spacer">'+grid(['重建詞','層次','詞義','來源與狀態'],list.slice(n,n+60).map(([id,h,t,g])=>[jump(h,h,'pie'),E(t),E(g),id==='wp'?'<span class="fine">社群候選 · 待核</span>':id==='ie'?'<span class="badge badge-cognate">IE-CoR</span>':'<span class="fine">'+E(src(id))+'</span>']))+'</div>'
+ $('#rootList').innerHTML=pager+'<div class="spacer">'+grid(['重建詞','層次','詞義','來源與狀態'],list.slice(n,n+60).map(([id,h,t,g])=>[jump(h,h,'pie'),E(t),E(g),id==='wp'?'<span class="fine">社群候選 · 待核</span>':id==='ie'?'<span class="badge badge-cognate">IE-CoR</span>':'<span class="fine">'+(id==='guide'?atlasTab('',h,'希梵對照總表'):E(src(id)))+'</span>']))+'</div>'
 }
 
 /* ===== Tab 7: Sources & Coverage (V1 / E1) ===== */
@@ -584,7 +597,7 @@ function evidence(){
  const ids=Object.entries(info.sources),sum=k=>ids.reduce((n,[,v])=>n+(v[5][k]||0),0),coverage=info.coverage;
  const edTitle=ed==='study'?'非商業版':'公開候選版';
  $('#view').innerHTML=heading('資料與覆蓋',ed==='study'?'非商業版另含 MW、MW 名詞詞幹及 UD 希臘語料（共 '+ids.length+' 份來源），請依各層條款署名、限非商業使用及相同方式分享。':'公開候選版已隔離研究限定模組（共 '+ids.length+' 份來源），未收 MW 本機全文；公開前仍須履行署名與同授權義務。')+
- `<section class="section-block"><div class="between"><h2>${E(edTitle)}</h2><span class="badge ${ed==='study'?'badge-warn':'badge-cognate'}">${ids.length} 份來源</span></div>
+ `${atlasTotals()}<section class="section-block"><div class="between"><h2>${E(edTitle)}</h2><span class="badge ${ed==='study'?'badge-warn':'badge-cognate'}">${ids.length} 份來源</span></div>
  <div class="ledger-metrics">${grid(['詞條記錄','形態分析','語料詞位','詞族記錄'],[['head','form','ex','kin'].map(k=>fmt(sum(k)))])}</div>
  <p>以下按詞頭原拼去重，計算能接至至少一筆形態分析的交集；未扣除不變詞，亦不預設同形異義已全數分開。</p>
  ${grid(['語言','詞條拼法','有形態資料詞頭','兩者交集','交集比例'],Object.entries(coverage).map(([l,c])=>[names[l],fmt(c.entries),fmt(c.any),fmt(c.both),(c.both*100/c.entries).toFixed(1)+'%']))}
@@ -673,7 +686,7 @@ function proof(i,k,opener){
   const {cut,hints}=extraRule(a,b,k,r[1]);
   return `<div class="entry"><h3 class="lex">${word(a,r)}</h3><p>${E(lab(r[2]))}</p><p class="mono fine">${E(r[2])}</p>${a.l==='sa'?tagLinks(b,k,r[1]):''}${cut?'<div class="seg">'+E(cut)+'</div>':''}<p class="fine">${E(r[3])}</p>${hints.concat(grammar(a,b,k)).map(x=>'<p>'+E(x)+'</p>').join('')}${l!=='pie'?`<div class="spacer"><button type="button" class="mini" data-side="${i}" data-witness="${E(r[1])}">核對原文語料</button></div>`:''}</div>`
  }).join('')}
- ${peerEvidence(a,b,k,i)}${a.b.map(([p,g,s,la,gl,id,typ,note,ref])=>`<div class="entry"><div class="tags">${p?jump(p,p,'pie'):'<span class="badge badge-parallel">構詞平行</span>'}${jump(g)}${jump(s)} ${ext(ref,typ==='ie'?'IE-CoR '+id:'比較依據')}</div><p class="fine">${E(note)}</p></div>`).join('')}
+ ${peerEvidence(a,b,k,i)}${a.b.map(r=>'<div class="entry">'+pairLink(r,r[1]+' · '+r[2])+' <span class="grade">'+r[10]+' · '+gradeNames[r[10]]+'</span>'+citeRow(r)+'</div>').join('')}
  <p class="tip spacer">${l==='pie'?'星號代表構擬；單一格位的文獻依據不能推及整張範式。':'來源切分與生成規則屬共時描述，不等於歷史音變。'}</p>`,opener)
 }
 
@@ -722,12 +735,16 @@ document.addEventListener('click',async e=>{
   if(d.witness!==undefined){await witnesses(i,d.witness,Number(d.offset||0),d.only||'',el);return}
   switch(d.act){
    case 'roman':romanGuide(el);break;
+   case 'other-senses':{
+    const a=panels[i];a.groups=a.alternates;a.alternates=[];a.versions=uniq(a.groups.map(g=>g.layer));a.b=[];a.linksByHead=[];
+    rel=null;pinned=true;changeGroup(i,0);break
+   }
    case 'analyses':candidates(el);break;
    case 'parts':popup('連音與拆詞',partList()+'<p class="fine spacer">按規則反推或語料切分所得，不代表句義或唯一讀法。</p>',el);break;
    case 'parallel':parallels(el);break;
    case 'compare':custom(panels.length>2?2:panels.length===2?1-focus:panels.length,el);break;
    case 'switch':custom(i,el);break;
-   case 'restore':await load()
+   case 'restore':history.replaceState(null,'');await load()
   }
  }catch(ex){fail(ex)}
 });
@@ -769,6 +786,10 @@ document.addEventListener('change',e=>{
 document.addEventListener('submit',e=>{
  e.preventDefault();
  if(e.target.id==='finder'){$('#keyPreview').hidden=true;$('#q').blur();const q=$('#q').value.trim();if(q)readSearch(q,$('#lang').value,$('#mode').value)}
+ if(e.target.matches('.family-chooser')){
+  const o=Object.fromEntries(new FormData(e.target));
+  sendRoute(ed,{q:o.gr,l:'gr',h:o.gr,family:e.target.dataset.family,peer:o.sa})
+ }
  if(e.target.id==='otherform')findOther($('#otherq').value.trim()).catch(fail)
 });
 
@@ -805,7 +826,7 @@ document.addEventListener('keydown',e=>{
  if(modal.open)return;
  const tag=document.activeElement?.tagName;
  if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!['INPUT','TEXTAREA','SELECT'].includes(tag)){
-  const inp=route==='read'?$('#q'):$('#bookForm [type="search"], #verbForm [type="search"], #termForm [type="search"], #rootInput');
+  const inp=route==='read'?$('#q'):$('#bookForm [type="search"], #verbForm [type="search"], #termForm [type="search"], #pairForm [type="search"], #rootInput');
   if(inp&&!inp.closest('[hidden]')){e.preventDefault();inp.focus();inp.select()}
   return
  }
@@ -856,17 +877,6 @@ function tableList(i,opener){
  $('#tableQ').oninput=update;$('#tableFilter').onchange=update;update();
 }
 
-const parallelsIndex=[
- ['重疊現在式','δίδωμι τίθημι ἵστημι ἵημι','dā dhā hu','比較重疊音節、強弱詞幹與主動詞尾。'],
- ['無主題變位','εἰμί εἶμι δίδωμι τίθημι ἵστημι','as i ad dviṣ dā dhā','觀察詞尾前是否有主題母音。'],
- ['鼻音中綴','λαμβάνω λανθάνω','chid yuj rudh ric','觀察鼻音插入的位置；希臘語另有 -αν-。'],
- ['鼻音後綴','δείκνυμι ζεύγνυμι','su śru tan','比較鼻音後綴與強弱形式。'],
- ['主題現在式','φέρω λύω λείπω ἄγω φαίνω λαμβάνω λανθάνω','bhū bhṛ gam tud aj sthā','先分出主題母音，再比較人稱詞尾。'],
- ['完成式','οἶδα λείπω φέρω λύω','vid dā bhū','比較完成式重疊、強弱詞幹及狀態義。'],
- ['親屬名詞','πατήρ μήτηρ θυγάτηρ','pitṛ mātṛ duhitṛ','比較主格、賓格與斜格的 r 詞幹。'],
- ['主題名詞','λόγος ἄνθρωπος δῶρον','deva phala rāma aśva','比較 o 與 a 詞幹，留意中性主、賓格同形。'],
- ['代名詞','ἐγώ σύ ὅς τίς τις οὗτος','asmad yuṣmad kim tad yad','對照代詞的格位功能與同形異用。']
-];
 let options=[];
 function parallels(opener){
  options=[];let lines='';
@@ -876,18 +886,18 @@ function parallels(opener){
   for(const r of parallelsIndex){
    if(!r[side].split(' ').includes(a.h))continue;
    lines+=`<div class="entry"><strong>${E(a.h)} · ${r[0]}</strong><div class="tags spacer">${r[3-side].split(' ').map(h=>{
-    const j=options.push([i,h,r[0],r[3]])-1;return `<button type="button" class="linkword" data-parallel="${j}">${E(h)}</button>`
-   }).join('')}</div><p class="fine">${r[3]}</p></div>`
+    const j=options.push([i,h,r[0],r[3],parallelsIndex.indexOf(r)])-1;return `<button type="button" class="linkword" data-parallel="${j}">${E(h)}</button>`
+   }).join('')}</div><p class="fine">${r[3]}</p><div class="tags">${atlas.axes[parallelsIndex.indexOf(r)].refs.map(([u,v])=>ext(u,v)).join(' ')}</div></div>`
   }
  }
- popup('選擇相同構詞類型的例詞',lines||'<p class="fine">尚無編者配對，可按「自選並排」對比他詞。</p>',opener)
+ popup('選擇相同構詞類型的例詞',(lines||'<p class="fine">尚無編者配對，可按「自選並排」對比他詞。</p>')+atlasTab('P','','列出本類組合'),opener)
 }
 async function useParallel(j){
- const [i,h,topic,note]=options[j],a=panels[i],token=++queryID,b=await panel(a.l==='gr'?'sa':'gr',h,'');if(token!==queryID)return;
+ const [i,h,topic,note,axis]=options[j],a=panels[i],token=++queryID,b=await panel(a.l==='gr'?'sa':'gr',h,'');if(token!==queryID)return;
  panels=a.l==='gr'?[a,b]:[b,a];focus=a.l==='gr'?0:1;originalSide=focus;sheet='morph';
- const g=a.groups.findIndex(x=>topic==='完成式'?x.ten==='prf'&&x.mood==='ind'&&x.voice==='act':a.groups.some(y=>y.type==='verb')?x.ten==='prs'&&x.mood==='ind'&&x.voice==='act'&&!x.d:x.type==='decl');
+ const g=a.groups.findIndex(x=>axis===5?x.ten==='prf'&&x.mood==='ind'&&x.voice==='act':axis===14?x.ten==='ipf'&&x.mood==='ind'&&x.voice==='act':axis===15?x.ten==='prs'&&x.mood==='opt'&&x.voice==='act':a.groups.some(y=>y.type==='verb')?x.ten==='prs'&&x.mood==='ind'&&x.voice==='act'&&!x.d&&(!a.preferred||x.code===a.preferred):x.type==='decl'&&(!nominalGenders[a.h]||x.gen===nominalGenders[a.h]));
  if(g>=0)a.i=g;
- rel=['',panels[0].h,panels[1].h,'',topic,'','pattern',note+' 此處僅為類型構詞平行，不預設共同祖根。'];pinned=true;
+ rel=atlas.patterns.find(x=>x[1]===panels[0].h&&x[2]===panels[1].h&&+x[5]===axis);pinned=true;
  picked=['nom-sg','1-sg','3-sg'].find(k=>a.groups[a.i]?.cells[k])||'';sync();draw();trail();saveHistoryState()
 }
 

@@ -1,5 +1,5 @@
 'use strict';
-if(typeof importScripts==='function')importScripts('/roman.js');
+if(typeof importScripts==='function')importScripts('/roman.js'+self.location.search);
 // All lookups run in a dedicated browser worker. Only numbered, same-origin
 // archives are fetched. In-flight reads share a promise and the cache is bounded.
 const cache=new Map(), unique=a=>[...new Set(a)], all=a=>Promise.all(a);

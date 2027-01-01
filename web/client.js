@@ -1,4 +1,4 @@
-const engine = new Worker('/engine.js');
+const engine = new Worker('/engine.js?v=__WORKER_VERSION__');
 let requestSerial = 0;
 const pendingQueries = new Map();
 engine.onmessage=({data:{id,value,error}})=>{

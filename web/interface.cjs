@@ -9,7 +9,7 @@ const ctx=vm.createContext({
  },
  MutationObserver:class{observe(){}disconnect(){}}
 });
-for(const f of ['roman','rules','grammar','catalog','english','languages'])vm.runInContext(read(f+'.js'),ctx,{filename:f});
+for(const f of ['roman','rules','grammar','catalog','english','languages','atlas','families','compare'])vm.runInContext(read(f+'.js'),ctx,{filename:f});
 const {Languages,termRows,termHit,grNotes,abbrDict,sideGloss,C}=vm.runInContext('({Languages,termRows,termHit,grNotes,abbrDict,sideGloss,C})',ctx);
 const leftovers=[];
 function check(s){

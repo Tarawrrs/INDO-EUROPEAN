@@ -5,6 +5,7 @@ const ppNames=['現在','未來','不定過去','完成主動','完成中被動'
 const dcclink='https://dcc.dickinson.edu/zh-hans/greek-core-list';
 const sGuide='https://grammars.alpheios.net/smyth/xhtml/body.1_div1.2_div2.9.html';
 const sideGloss={
+ '06.0149':'問、詢問','04.0044':'出生、生成','09.0043':'知道、認識','02.0026':'躺臥','04.0073':'思考','01.0187':'伴隨','02.0006':'舔','04.0011':'顫抖','04.0092':'愉悅',
  '01.1049':'引導、帶領','01.1130':'獲得','01.1164':'說話','10.0379':'傳達訊息','01.1074':'喝','02.0051':'守護','01.1151':'烹煮','01.1143':'看見','02.0002':'擊殺、去','01.0994':'知曉','01.1016':'喚醒','04.0068':'了解','01.0262':'驅趕、移動','07.0004':'留下、排空','01.0002':'生長','01.0003':'競爭','01.0643':'活著','01.1144':'咬','04.0067':'存在','06.0168':'獲得','07.0013':'考察','01.0001':'是、存在、成為','10.0382':'獲得、達到','01.1137':'去、走','01.1045':'攜帶、承載','01.0979':'飛、落下','01.1079':'給予','02.0054':'切割、收割','03.0010':'給、交付','03.0011':'放置','02.0060':'是、存在','02.0040':'去','02.0059':'知道','01.1077':'站立','07.0007':'連接、套軛','07.0003':'切斷','02.0003':'憎恨','01.1092':'聽','08.0010':'做、造成','02.0001':'吃','03.0001':'獻祭','04.0001':'玩、擲骰','05.0001':'壓榨','06.0001':'擊、刺','07.0001':'阻擋','08.0001':'伸展','09.0001':'購買','10.0001':'偷竊','02.0046':'發光'};
 const grNotes={
  'λαμβάνω':'λα-μ-β-αν- 是現在幹；看 ἔ-λαβ-ον 先辨過去增音 ἐ-，再找詞幹 λαβ-。同形可作「我拿了」（1 單）或「他們拿了」（3 複）；未來 λήψομαι 用中間詞尾仍表「拿」。',
@@ -37,7 +38,13 @@ function localLink(page,params,title,cls=''){
 }
 function arrowLink(k,id,label){return localLink('dictionary',{book:k,id},label)}
 function getbook(l){return l==='gr'?'lsj':info.private?'mw':'dc'}
+function bookHead(book,h){
+ if(book==='mw'&&h==='pracch')return 'prach';
+ if(book==='dc'&&h==='prach')return 'pracch';
+ return h
+}
 function readWord(h,l,word=h,code='',label=h){
+ if(h==='prach'&&l==='sa'&&word===h)h='pracch';
  return localLink(ed,{q:word,l,h,code},label,'lookupLink')
 }
 
@@ -84,12 +91,12 @@ async function dictionaryPage(s,token){
   const bookKeys=Object.keys(info.books.books).filter(k=>!o.lang||o.lang==='auto'||(k==='lsj'?o.lang==='gr':o.lang==='sa'));
   const fetched=await Promise.all(bookKeys.map(k=>{
    const off=Math.max(0,parseInt(o['o_'+k]??o.offset??'0',10)||0);
-   return api('browse',{...o,book:k,offset:off}).then(res=>({book:k,n:res.books[0]?.n||0,rows:res.books[0]?.rows||[],offset:res.offset,limit:res.limit}));
+   return api('browse',{...o,q:o.mode==='head'?bookHead(k,o.q):o.q,book:k,offset:off}).then(res=>({book:k,n:res.books[0]?.n||0,rows:res.books[0]?.rows||[],offset:res.offset,limit:res.limit}));
   }));
   if(token!==queryID)return;
   columnsData=fetched;
  }else{
-  const res=await api('browse',{...o,book});
+  const res=await api('browse',{...o,q:o.mode==='head'?bookHead(book,o.q):o.q,book});
   if(token!==queryID)return;
   columnsData=res.books.map(b=>({...b,offset:res.offset,limit:res.limit}));
  }
@@ -196,6 +203,7 @@ function setBookStickyLoc(text){
 async function showBook(el,book,h,id='',inline=false,find=''){
  const mark=Symbol();el.loading=mark;
  el.innerHTML='<p class="fine">正在開啟辭典…</p>';
+ if(!id)h=bookHead(book,h);
  const data=await api('book',{book,h,id});if(!el.isConnected||el.loading!==mark)return;
  const l=book==='lsj'?'gr':'sa',head=data.h,items=data.items;
  const availBooks=[getbook(l),...(l==='sa'&&info.private?['dc']:[])];
@@ -249,6 +257,7 @@ async function showBook(el,book,h,id='',inline=false,find=''){
  el.innerHTML=`${stickyBar}<div class="book-shell ${outlineHtml?'has-outline':''}">${outlineHtml}<section class="bookreader ${l}"><div class="book-header">
  <div class="between"><div><h2 class="book-lemma">${E(head)}${target.dev?' <span class="dev">'+E(target.dev)+'</span>':''}</h2><small>${E(bookLabel[book])} · 同拼 ${data.n} 筆 · ${E(info.sources[book][2])} · ${source(book)}</small></div>
  <div class="tags fine">${before?arrowLink(book,before[0],'← '+before[1]):''}　${after?arrowLink(book,after[0],after[1]+' →'):''}　${localLink('dictionary',{book,mode:'head',q:head},'查同首詞')}</div></div>
+ ${comparisonGuide(head,l)}
  <div class="book-apparatus"><strong>編者說明</strong>：<span>${book==='lsj'?'斜體為原版釋義標記；點虛底線縮寫可查展開，點引文中希臘詞可回查形態（按返回鍵可續讀）。':book==='mw'?'依 1899 年原書順序排列，H1–H4 為記錄層級，頁欄 473,2 表第 473 頁第 2 欄。':'每筆依 DCS 詞目編號分列。'}</span>${E(activeRootNote)}</div>
  ${book!=='dc'?abbrPanel():''}
  ${match?`<div class="matchline"><span>目前查詢屬第 ${gn} 類動詞</span><button type="button" data-anchor="rec-${match.i}" data-loc="科隆 L ${E(match.m.L)} · 頁欄 ${E(match.m.pc)}" class="mini">跳到同類詞條 L ${E(match.m.L)}（頁欄 ${E(match.m.pc)}）↓</button><small>請仍核對該條釋義</small></div>`:''}
@@ -306,6 +315,9 @@ function saShow(r,j){
 }
 const ieVerb={jīv:'01.0643',ad:'02.0001',pā:'01.1074',vam:'01.0984','daṃś':'01.1144',pat:'01.0979','ās':'02.0011','ghrā':'01.1075'};
 function rootLinks(r){
+ const l=r.code?'sa':'gr',code=comparisonCodes[r.h]||ieVerb[r.h];
+ const rows=linksFor(l,r.h).filter(x=>x[0]&&(!r.code||(!['div','viś'].includes(r.h)&&(!code||r.code===code))));
+ if(rows.length&&(!r.code||code||r.pie.length))return rows.map(x=>pairLink(x,x[0]+' · '+x[10],l)).join(' ');
  if(r.pie.length)return r.pie.map(p=>jump(p,p,'pie')).join(' ');
  const item=info.ie.find(([p,g,s])=>p&&ieVerb[s]&&(r.code?(s===r.h&&ieVerb[s]===r.code):g===r.h));
  return item?'<small>IE-CoR 候選</small> '+jump(item[0],item[0],'pie'):''
@@ -314,7 +326,7 @@ function resolveHomonym(a){
  if(!a||a.l!=='sa')return;
  a.linksByHead??=a.b;
  const b=a.groups[a.i],ref=a.preferred||ieVerb[a.h];
- const off=ref&&b&&(b.src==='vy'?b.code!==ref:(b.type==='verb'&&b.cl?.startsWith('cl')&&!b.d&&Number(b.cl.slice(2))!==parseInt(ref)));
+ const off=(['div','viś'].includes(a.h)&&b?.type==='verb')||ref&&b&&(b.src==='vy'?b.code!==ref:(b.type==='verb'&&b.cl?.startsWith('cl')&&!b.d&&Number(b.cl.slice(2))!==parseInt(ref)));
  a.b=off?[]:a.linksByHead;
  a.differentRoot=off
 }
@@ -350,7 +362,9 @@ async function verbPage(s,token){
  const columns=gr?['動詞與簡義',...ppNames.map((n,i)=>(i+1)+' · '+n)]:['編號與動詞根','類別 / gaṇa','詞根義','現在 P','現在 Ā','未來','完成'];
  let rows=a.rows.map((r,i)=>{
   const lead=`<button type="button" class="linkword" data-verb="${i}">${E(gr?r.h:'√'+r.h)}</button>${gr?'':'<div class="dev">'+E(r.dev)+'</div>'}<small>${gr?(r.rank?'DCC #'+r.rank+' · ':'')+E(r.gloss):'<span class="mono">'+E(r.code)+'</span>'}</small>${rootLinks(r)?'<div>'+rootLinks(r)+'</div>':''}`;
-  return gr?[lead,...r.forms.map((_,j)=>ppShow(r,j))]:[lead,gramClass(parseInt(r.code)),E(r.gloss)+'<small>'+E(sideGloss[r.code]||'')+'</small>',...r.forms.map((_,j)=>saShow(r,j))]
+  const attested=linksFor(l,r.h).filter(x=>x[0]&&(gr||r.code===(comparisonCodes[r.h]||ieVerb[r.h])||r.pie?.includes(x[0])));
+  const linked=lead+(attested.length?'<small>'+attested.map(x=>pairLink(x,x[gr?2:1]+' · '+x[10],l)).join(' ')+'</small>':'');
+  return gr?[linked,...r.forms.map((_,j)=>ppShow(r,j))]:[linked,gramClass(parseInt(r.code)),E(r.gloss)+'<small>'+E(sideGloss[r.code]||'')+'</small>',...r.forms.map((_,j)=>saShow(r,j))]
  });
  const note=gr?'優先顯示 DCC、LTRG 教材列形；其餘取直說式第一人稱單數候選（略去明標他方言者）；「推算」為規則生成，「未收」為資料缺口（不強造缺形）。':'根號與梵語釋文出自 Vidyut Dhātupāṭha；代表形屬文法規則生成，不等於實際文獻皆具 P／Ā 兩組。';
  view.innerHTML=top+`<section class="verbgrid"><div class="between">${pagelinks('verbs',{...o,l,scope},a.n,a.offset,a.limit)}<small>${fmt(a.n)} 列</small></div><p class="fine spacer">${note}</p>${rows.length?grid(columns,rows):'<p class="fine gap">無符合記錄，可清空篩選或至「詞形對讀」查其他人稱。</p>'}${rows.length>6?'<div class="spacer">'+pagelinks('verbs',{...o,l,scope},a.n,a.offset,a.limit)+'</div>':''}</section>`
@@ -386,11 +400,20 @@ function shortCellTag(b,k){
 // A gloss belongs to a headword (and, for a verb, to its particular root).
 // Never substitute the translation of its neighbour or a PIE gloss.
 function entryGloss(a,b){
+ if(uninflected[a.l]?.includes(a.h)&&!b&&a.l==='sa')return [linksFor(a.l,a.h)[0]?.[4]||'','編者簡義'];
  const gloss=glossCard(a,b);
  if(gloss)return [gloss,a.l==='gr'?'DCC #'+a.dcc[0]+' · 繁中簡義':'編者簡義'];
  if(a.l==='sa'&&b?.type==='verb'&&b.src==='vy'){
   const root=a.verbs?.find(x=>x.code===b.code);
   if(root?.gloss)return [root.gloss,'Dhātupāṭha'];
+ }
+ if(a.l==='sa'&&!a.differentRoot){
+  const clue=linksFor(a.l,a.h).find(r=>r[0]);
+  if(clue&&!a.verbs?.length&&['ṛkṣa','jñāta','pād','dāru','nava','uṣas','star','aśva','bhrātṛ','janas','śravas','vacas','yuga','cakra'].includes(a.h))return [clue[4],'編者簡義']
+ }
+ if(a.h==='madhu'&&b?.gen==='n'){
+  const sense=a.d.find(r=>r[0]==='dc'&&r[2]?.includes('mead'));
+  if(sense)return [sense[2],'DCS']
  }
  const entries=a.d.filter(x=>x[2]&&!x[2].includes('Template:'));
  const first=entries.find(x=>x[0]===(a.l==='gr'?'wg':'dc'))||entries[0];
@@ -407,24 +430,25 @@ function readingLine(b,k){
 
 function parallelEntry(a,i){
  const b=a.groups[a.i],g=a.l==='gr',root=!g&&b?.type==='verb';
- const k=b&&cellMatchState(a,i,b,picked||'').current;
+ const independent=Boolean(b&&i!==focus&&!panels[focus]?.groups.length);
+ const k=b&&(independent?['nom-sg','nom-pl','3-sg'].find(x=>b.cells[x])||Object.keys(b.cells)[0]:cellMatchState(a,i,b,picked||'').current);
  const row=k&&b.cells[k]?.[0],isQuery=i===originalSide;
  const lemma=(root?'√':'')+script(a.l,a.h,a.dev);
  const missing=b&&k?statusOf(a,b,...k.split('-')):'';
- const label=row?readingLine(b,k):!b?'尚無範式':missing&&missing!=='—'?missing:'未收對應格';
- const form=row?word(a,row):isQuery&&!b?E(a.q||a.h):lemma;
+ const label=!b&&uninflected[a.l]?.includes(a.h)?'此義為不變詞。':row?readingLine(b,k):!b?'尚無範式':missing&&missing!=='—'?missing:'未收對應格';
+ const form=row&&!(isQuery&&b.type==='other'&&plain(a.q||'',a.l)===plain(a.h,a.l)&&plain(row[1],a.l)!==plain(a.h,a.l))?word(a,row):lemma;
  const [gloss,sourceName]=entryGloss(a,b);
  const j=g?mainpart(b):-1;
  const principal=g&&a.verbs?.length?j>=0?'第 '+(j+1)+' 主要形 · '+ppNames[j]:'六大主要形':'';
  const books=g?['lsj']:info.private?['mw','dc']:['dc'];
  const title=panels.length===1||i===0?'h1':'h2';
  const bookLinks=books.map(id=>`<button data-side="${i}" data-sheet="${id}">${E('查 '+bookShort[id])}</button>`).join('');
- const functional=row&&i!==focus&&k!==picked;
+ const functional=row&&!independent&&i!==focus&&k!==picked;
  const explain=row?`<button data-side="${i}" data-witness="${E(row[1])}">查原文</button><button data-side="${i}" data-proof="${E(k)}">分析依據</button>`:'';
  const heading=`<${title} class="head-lemma" lang="${g?'grc':'sa-Latn'}">${form}</${title}>`;
  return `<section class="paired-word" data-queried="${isQuery}" aria-label="${names[a.l]}">
   <div class="word-line">${heading}<span class="readinggloss">${E(gloss.length>95?gloss.slice(0,94)+'…':gloss)}</span></div>
-  <div class="reading">${functional?'<strong>功能對應</strong> · ':''}${E(label).replace(' · ','<span class="reading-break"> · </span>')}</div>
+  <div class="reading">${b&&['Epic','Homeric','Vedic','Ionic','Doric','Aeolic'].includes(b.period)?'<strong>'+E(b.period)+'</strong> · ':''}${independent?'<strong>獨立示例</strong> · ':''}${functional?'<strong>功能對應</strong> · ':''}${E(label).replace(' · ','<span class="reading-break"> · </span>')}</div>
   <div class="byline"><button class="goto-form" data-scroll-panel="${i}">${names[a.l]}<span class="lex">${lemma}</span></button>${bookLinks}</div>
   <details class="word-notes" name="entry-notes"><summary>${g?principal||'讀法與出處':'Pāṇini 與出處'}</summary>
    <div class="source-body">
@@ -458,7 +482,8 @@ function parseZoneHTML(){
   disambigHtml=`<span class="disambig-bar"><span class="disambig-label">同形異解</span><button type="button" class="text-action" data-act="analyses">${E(ambiguous.slice(0,5).join('、'))}（全部分析）</button></span>`;
  }
 
- return `<div class="pair-line">${entries}</div>${disambigHtml}`
+ const scope=rel?.[10]==='D'?'<div class="parallel-caption">自選詞族候選 · D · 待核線索</div>':rel?.[10]==='P'?'<div class="parallel-caption"><b>只比構詞</b> · <span>'+E(rel[4])+'</span></div>':'';
+ return `${scope}<div class="pair-line">${entries}</div>${disambigHtml}`
 }
 
 function spellingChoices(a,hit){
@@ -499,6 +524,7 @@ function summaryBox(){
  const more=spellings||rootChips?`<details class="variants"><summary>${spellings?'相近拼法':'同拼詞根'}</summary>${spellings}${rootChips}</details>`:'';
  return `<section class="summarycard" aria-label="詞條摘要">
   <div id="summaryParse" aria-live="polite">${parseZoneHTML()}</div>
+  ${a.l==='sa'&&['pracch','prach','praś','pṛcchati'].includes(a.h)?askGuide(a.h):''}
   ${inlineSplits}
   ${related.length?'<div class="fine spacer">也見於：'+related.map(([h,c,q])=>readWord(h,a.l,q,c,h+' '+c)).join('　')+'</div>':''}
   <div class="reading-tools">${more}</div>
