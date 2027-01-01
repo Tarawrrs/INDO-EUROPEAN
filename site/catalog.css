@@ -748,7 +748,6 @@ dialog .detailpp .widegrid td:nth-child(2) { min-width: 155px; }
 }
 /* Browse and search by volume, paradigm or term. */
 .heading { margin:28px 0 18px; padding:0; border:0; }
-.heading h1 { font-weight:700; letter-spacing:0; }
 .heading p { max-width:76ch; font-size:15px; color:var(--dim); }
 .heading + .section-block { margin-top:20px; }
 .shelfForm {
