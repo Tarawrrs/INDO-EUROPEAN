@@ -43,7 +43,7 @@ function readWord(h,l,word=h,code='',label=h){
 
 /* ===== Dictionary Directory & Browse (D1 / D2) ===== */
 function bookForm(o){
- return `<form id="bookForm" class="shelfForm"><input name="q" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="辭典查詢" value="${E(o.q||'')}" placeholder="原文、Mac 鍵位或 HK，查 give 請選「英文釋義」"><select aria-label="辭典範圍" name="book">${opt('all','全部辭典',!o.book||o.book==='all')+Object.keys(info.books.books).map(x=>opt(x,bookLabel[x],o.book===x)).join('')}</select><select name="mode" aria-label="辭典查法">${[['word','查詞形'],['head','詞頭起首'],['text','全文'],['meaning','英文釋義'],['cite','引文／書證']].map(([x,t])=>opt(x,t,x===(o.mode||'word'))).join('')}</select><button class="primary" type="submit">查詢</button></form>`
+ return `<form id="bookForm" class="shelfForm"><input name="q" type="search" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="辭典查詢" value="${E(o.q||'')}" placeholder="λόγος、dadAti、give"><select aria-label="辭典範圍" name="book">${opt('all','全部辭典',!o.book||o.book==='all')+Object.keys(info.books.books).map(x=>opt(x,bookLabel[x],o.book===x)).join('')}</select><select name="mode" aria-label="辭典查法">${[['word','查詞形'],['head','詞頭起首'],['text','全文'],['meaning','英文釋義'],['cite','引文／書證']].map(([x,t])=>opt(x,t,x===(o.mode||'word'))).join('')}</select><button class="primary" type="submit">查詢</button></form>`
 }
 function pagelinks(page,o,n,start,size,offsetKey='offset'){
  const go=(i,t)=>localLink(page,{...o,[offsetKey]:i},t,'pager');
@@ -53,9 +53,13 @@ function getLetters(k){
  const choices=k==='lsj'?'α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ τ υ φ χ ψ ω':'a ā i ī u ū ṛ ṝ ḷ e ai o au k kh g gh ṅ c ch j jh ñ ṭ ṭh ḍ ḍh ṇ t th d dh n p ph b bh m y r l v ś ṣ s h';
  return `<div class="letters" aria-label="${E(bookShort[k])} 字母索引">${choices.split(' ').map(q=>localLink('dictionary',{q,book:k,mode:'head'},q)).join('')}</div>`
 }
+function volumeIndex(books){
+ if(books.length<2)return '';
+ return '<div class="book-switch">'+books.map((k,i)=>`<button type="button" data-volume-index="${i}">${bookShort[k]}</button>`).join('')+'</div>'
+}
 function dictionaryHome(){
- return `<div class="library">${Object.entries(info.books.books).map(([k,s])=>`<section class="library-col"><h2>${bookLabel[k]}</h2><div class="book-meta">${fmt(s.records)} 筆記錄 · ${fmt(s.distinct)} 種詞頭拼法</div><div class="tags">${(k==='lsj'?['λέγω','λαμβάνω','λόγος']:['dā','bhū','dharma']).map(h=>localLink('dictionary',{book:k,h},h,'lookupLink')).join('　')}</div>${getLetters(k)}<div>${localLink('dictionary',{book:k,mode:'head',browse:'1'},'從第一條瀏覽 →')}</div></section>`).join('')}</div>
- <section class="section-block"><h2>從英文釋義反查希臘語與梵語</h2><div class="tags">${['give','father','carry','take hold of','bring'].map(q=>localLink('dictionary',{mode:'text',book:'all',q},q,'lookupLink')).join('　')}</div><p class="fine spacer">全文按連續完整字詞查詢，忽略大小寫與附加符號；「英文釋義」與「引文／書證」為結構化線索而非定論。詞頭起首略去希臘重音，梵語帶長音時優先比對原拼；選「查詞形」會先還原詞頭。</p></section>`
+ return volumeIndex(Object.keys(info.books.books))+`<div class="library">${Object.entries(info.books.books).map(([k,s])=>`<section class="library-col"><h2>${bookLabel[k]}</h2><div class="book-meta">${fmt(s.records)} 筆記錄 · ${fmt(s.distinct)} 種詞頭拼法</div><div class="tags">${(k==='lsj'?['λέγω','λαμβάνω','λόγος']:['dā','bhū','dharma']).map(h=>localLink('dictionary',{book:k,h},h,'lookupLink')).join('　')}</div>${getLetters(k)}<div>${localLink('dictionary',{book:k,mode:'head',browse:'1'},'從第一條瀏覽 →')}</div></section>`).join('')}</div>
+ <section class="section-block"><h2>從英文釋義反查希臘語與梵語</h2><div class="tags">${['give','father','carry','take hold of','bring'].map(q=>localLink('dictionary',{mode:'meaning',book:'all',q},q,'lookupLink')).join('　')}</div><p class="fine spacer">全文按連續完整字詞查詢，忽略大小寫與附加符號；「英文釋義」與「引文／書證」為結構化線索而非定論。詞頭起首略去希臘重音，梵語帶長音時優先比對原拼；選「查詞形」會先還原詞頭。</p></section>`
 }
 function bookNote(){
  return `<p class="fine gap">說明：LSJ 斜體與 MW 排除書證標記後的片段用作釋義線索，部分義項與引文仍有重疊；DCS 僅收釋義無獨立引文欄。${info.private?'MW 依科隆電子版 XML 記錄排列。':'公開候選版未收 MW 本機全文，請另查 '+ext('https://www.sanskrit-lexicon.uni-koeln.de/scans/MWScan/2020/web/','Cologne MW 原站')+'。'}</p>`
@@ -64,7 +68,7 @@ function bookNote(){
 async function dictionaryPage(s,token){
  let o=Object.fromEntries(s),book=info.books.books[o.book]?o.book:'all';
  if(o.book==='mw'&&!info.private){o={book:'dc',q:o.h||o.q||'',mode:'head'};book='dc'}
- const top=heading('辭典閱覽室','以詞形還原詞頭，或在 LSJ、MW、DCS 原書中按詞頭、全文、英文釋義與書證檢索。')+bookForm({...o,book,q:o.q||o.h});
+ const top=heading('辭典閱覽室','輸入詞形可還原詞頭。查 give 等英文詞時，請選「英文釋義」或「全文」。')+bookForm({...o,book,q:o.q||o.h});
  const view=$('#view');
  if((o.id||o.h)&&book!=='all'){
   view.innerHTML=top+'<div id="bookpage"></div>';
@@ -91,7 +95,7 @@ async function dictionaryPage(s,token){
  }
 
  const pageBase={...o,book};
- view.innerHTML=top+`<div class="library results">${columnsData.map(({book:k,n,rows,offset,limit})=>{
+ view.innerHTML=top+volumeIndex(columnsData.map(x=>x.book))+`<div class="library results">${columnsData.map(({book:k,n,rows,offset,limit})=>{
   const offKey=book==='all'?'o_'+k:'offset';
   const pagerHtml=pagelinks('dictionary',pageBase,n,offset,limit,offKey);
   return `<section class="library-col"><div class="col-head"><h2>${bookLabel[k]}</h2>${pagerHtml}</div>${o.mode==='head'&&book!=='all'?getLetters(k):''}
@@ -176,7 +180,9 @@ function pickedCellSummary(){
  const row=b.cells[picked][0];
  const [r,n]=picked.split('-');
  const pos=b.type==='verb'?(r+' '+(C[n]||'')):b.type==='decl'?((C[r]||r)+'格'+(C[n]?' '+C[n]:'')):'';
- return (row?.[1]||a.h)+(pos?' · '+pos.trim():'');
+ const value=row?.[1]||a.h;
+ const shown=a.l==='gr'&&!$('#length').checked?ulen(value):a.l==='sa'&&$('#script').value==='dev'&&row?.[5]?row[5]:value;
+ return shown+(pos?' · '+pos.trim():'');
 }
 function updateBookReturnLabel(){
  const btn=$('#bookZone .book-return-btn');
@@ -199,7 +205,7 @@ async function showBook(el,book,h,id='',inline=false,find=''){
   el.innerHTML=`${stickyEmpty}<section class="bookreader"><p class="gap">${E(head)} 在本書無同拼詞頭。${data.near?localLink('dictionary',{book,h:data.near},'相近拼法 '+data.near):''} ${localLink('dictionary',{book,mode:'head',q:head},'查相近詞頭')}</p></section>`;
   return
  }
- const active=inline?panels[originalSide]:null;
+ const active=inline?panels[bookSide]:null;
  const group=active?.groups[active.i];
  const gn=group?.cl?.startsWith('cl')?Number(group.cl.slice(2)):Number.parseInt(active?.preferred||'');
  const match=book==='mw'&&group?.type==='verb'&&gn?items.find(x=>new RegExp('\\bcl\\.\\s*'+gn+'\\.').test(x.body.replace(/<[^>]+>/g,'').slice(0,95))):null;
@@ -263,15 +269,15 @@ async function showBook(el,book,h,id='',inline=false,find=''){
   if(!inline&&(target!==items[0]||find)){(selected.querySelector('mark')||selected).scrollIntoView({block:'center'})}
  }
  // Restore saved inline book anchor/scroll if returning to same book & headword (S2)
- if(inline){
-  const saved=bookState[book+'|'+head];
+ if(inline&&sheet===book){
+  const saved=bookState[book+'|'+h];
   if(saved){
    if(saved.anchorId){
     const anc=el.querySelector('#'+CSS.escape(saved.anchorId));
     if(anc)anc.classList.add('chosenAnchor');
    }
    if(saved.locText)setBookStickyLoc(saved.locText);
-   if(typeof saved.scrollY==='number'&&saved.scrollY>0)requestAnimationFrame(()=>window.scrollTo(0,saved.scrollY));
+   if(typeof saved.scrollY==='number'&&saved.scrollY>0)requestAnimationFrame(()=>{if(el.isConnected&&el.loading===mark&&sheet===book)window.scrollTo(0,saved.scrollY)});
   }
  }
 }
@@ -365,7 +371,7 @@ function glossCard(a,b){
  return ''
 }
 
-let sheet='morph',originalSide=0,backLinks=[],lastBook=null,bookState={};
+let sheet='morph',originalSide=0,bookSide=0,backLinks=[],lastBook=null,bookState={};
 
 function shortCellTag(b,k){
  const [r,n]=k.split('-');
@@ -377,18 +383,69 @@ function shortCellTag(b,k){
  return lab(k.replace('-',' '))
 }
 
-function parseZoneHTML(){
- const a=panels[originalSide];if(!a||a.l==='pie')return '';
- const b=a.groups[a.i],k=originalSide===focus?picked:b?.sel||'',g=a.l==='gr',hit=hits.find(x=>x[1]===a.h);
- const head=a.d.find(x=>x[0]===(g?'wg':'dc')&&x[2]&&!x[2].includes('Template:'))||a.d.find(x=>x[2]);
- const selRow=b&&k&&b.cells[k]?.[0];
- const sel=selRow?b:null;
- const wPlain=selRow?.[1]||a.q||a.h;
- const wHtml=selRow?word(a,selRow):E(wPlain);
- const prefix=sel?lab([b.d,b.ten,b.mood,b.voice,b.kind,b.type==='decl'&&!b.kind?b.gen:''].filter(Boolean).join(' ')):'';
- const cellPart=sel?(b.type==='decl'?C[k.split('-')[0]]+'格':b.type==='verb'?'第 '+k[0]+' 人稱':'')+(C[k.split('-')[1]]?' '+C[k.split('-')[1]]+'數':''):'';
- const current=sel?[prefix,cellPart].filter(Boolean).join(' · '):'';
+// A gloss belongs to a headword (and, for a verb, to its particular root).
+// Never substitute the translation of its neighbour or a PIE gloss.
+function entryGloss(a,b){
+ const gloss=glossCard(a,b);
+ if(gloss)return [gloss,a.l==='gr'?'DCC #'+a.dcc[0]+' · 繁中簡義':'編者簡義'];
+ if(a.l==='sa'&&b?.type==='verb'&&b.src==='vy'){
+  const root=a.verbs?.find(x=>x.code===b.code);
+  if(root?.gloss)return [root.gloss,'Dhātupāṭha'];
+ }
+ const entries=a.d.filter(x=>x[2]&&!x[2].includes('Template:'));
+ const first=entries.find(x=>x[0]===(a.l==='gr'?'wg':'dc'))||entries[0];
+ if(first)return [first[2],src(first[0])];
+ return [hits.find(x=>x[0]===a.l&&x[1]===a.h)?.[3]||'尚無簡義，請查閱原典','']
+}
 
+function readingLine(b,k){
+ const [pos,n]=k.split('-');
+ const type=lab([b.d,b.ten,b.mood,b.voice,b.kind,b.type==='decl'&&!b.kind?b.gen:''].filter(Boolean).join(' '));
+ const inflection=(b.type==='decl'?C[pos]+'格':b.type==='verb'?'第 '+pos+' 人稱':'')+(C[n]?' '+C[n]+'數':'');
+ return [inflection,type].filter(Boolean).join(' · ')||b.title
+}
+
+function parallelEntry(a,i){
+ const b=a.groups[a.i],g=a.l==='gr',root=!g&&b?.type==='verb';
+ const k=b&&cellMatchState(a,i,b,picked||'').current;
+ const row=k&&b.cells[k]?.[0],isQuery=i===originalSide;
+ const lemma=(root?'√':'')+script(a.l,a.h,a.dev);
+ const missing=b&&k?statusOf(a,b,...k.split('-')):'';
+ const label=row?readingLine(b,k):!b?'尚無範式':missing&&missing!=='—'?missing:'未收對應格';
+ const form=row?word(a,row):isQuery&&!b?E(a.q||a.h):lemma;
+ const [gloss,sourceName]=entryGloss(a,b);
+ const j=g?mainpart(b):-1;
+ const principal=g&&a.verbs?.length?j>=0?'第 '+(j+1)+' 主要形 · '+ppNames[j]:'六大主要形':'';
+ const books=g?['lsj']:info.private?['mw','dc']:['dc'];
+ const title=panels.length===1||i===0?'h1':'h2';
+ const bookLinks=books.map(id=>`<button data-side="${i}" data-sheet="${id}">${E('查 '+bookShort[id])}</button>`).join('');
+ const functional=row&&i!==focus&&k!==picked;
+ const explain=row?`<button data-side="${i}" data-witness="${E(row[1])}">查原文</button><button data-side="${i}" data-proof="${E(k)}">分析依據</button>`:'';
+ const heading=`<${title} class="head-lemma" lang="${g?'grc':'sa-Latn'}">${form}</${title}>`;
+ return `<section class="paired-word" data-queried="${isQuery}" aria-label="${names[a.l]}">
+  <div class="word-line">${heading}<span class="readinggloss">${E(gloss.length>95?gloss.slice(0,94)+'…':gloss)}</span></div>
+  <div class="reading">${functional?'<strong>功能對應</strong> · ':''}${E(label).replace(' · ','<span class="reading-break"> · </span>')}</div>
+  <div class="byline"><button class="goto-form" data-scroll-panel="${i}">${names[a.l]}<span class="lex">${lemma}</span></button>${bookLinks}</div>
+  <details class="word-notes" name="entry-notes"><summary>${g?principal||'讀法與出處':'Pāṇini 與出處'}</summary>
+   <div class="source-body">
+   ${principal?`<div class="pp-drawer">${miniPP(a.verbs[0],j)}<button type="button" data-side="${i}" data-vhead="0">查看六欄來源與詞幹</button></div>`:''}
+   ${row?`<div class="lang-en">${E(englishLabel(b,k))}</div>`:''}
+   ${!g&&row?tagLinks(b,k,row[1]):''}
+   ${b?.src==='vy'?`<span>Dhātupāṭha ${E(b.code)}</span>`:''}
+   <div class="tags">${explain}${a.verbs?.length?localLink('verbs',{l:a.l,q:a.h,scope:'all'},g?'動詞清單':'動詞根索引'):''}${g?'':localLink('terms',{},'術語索引')}</div>
+   ${sourceName?`<p class="fine">${E(sourceName)}${gloss.length>95?' · '+E(gloss):''}</p>`:''}
+   ${a.dcc?`<p>${E(a.dcc[2])}　${ext(dcclink,'Dickinson College Commentaries')}</p>`:''}
+   ${g&&grNotes[a.h]?`<p>${E(grNotes[a.h])} ${ext(sGuide,'Smyth')}</p>`:''}
+   </div>
+  </details>
+ </section>`
+}
+
+function parseZoneHTML(){
+ const a=panels[originalSide],b=a.groups[a.i];
+ const hit=hits.find(x=>x[0]===a.l&&x[1]===a.h);
+ const k=b&&cellMatchState(a,originalSide,b,picked||'').current;
+ const entries=panels.map((item,i)=>item.l==='pie'?'':parallelEntry(item,i)).join('');
  // Direct same-surface disambiguation buttons inside current paradigm (e.g. ἔλαβον → 1 單 / 3 複)
  const sameSurfaceCells=b&&typed?Object.entries(b.cells).filter(([,rs])=>rs.some(r=>plain(r[1],a.l)===plain(typed,a.l))).map(([ck])=>ck):[];
  const same=hit?.[4]?.filter(x=>plain(x[0],a.l)===plain(typed||'',a.l))||[];
@@ -396,14 +453,12 @@ function parseZoneHTML(){
 
  let disambigHtml='';
  if(sameSurfaceCells.length>1){
-  disambigHtml=`<span class="disambig-bar"><span class="disambig-label">同形異解</span><span class="disambig-group">${sameSurfaceCells.map(ck=>`<button type="button" class="disambig-btn" data-quickcell="${E(ck)}" data-side="${originalSide}" aria-pressed="${ck===k&&originalSide===focus}">${E(shortCellTag(b,ck))}</button>`).join('')}</span>${ambiguous.length>sameSurfaceCells.length?'<button type="button" class="text-action" data-act="analyses">其餘分析</button>':''}</span>`;
+  disambigHtml=`<span class="disambig-bar"><span class="disambig-label">同形異解</span><span class="disambig-group">${sameSurfaceCells.map(ck=>`<button type="button" class="disambig-btn" data-quickcell="${E(ck)}" data-side="${originalSide}" aria-pressed="${ck===k}">${E(shortCellTag(b,ck))}</button>`).join('')}</span>${ambiguous.length>sameSurfaceCells.length?'<button type="button" class="text-action" data-act="analyses">其餘分析</button>':''}</span>`;
  }else if(ambiguous.length>1){
   disambigHtml=`<span class="disambig-bar"><span class="disambig-label">同形異解</span><button type="button" class="text-action" data-act="analyses">${E(ambiguous.slice(0,5).join('、'))}（全部分析）</button></span>`;
  }
 
- const quickLinks=sel?`<span class="parse-quick"><button type="button" class="text-action" data-side="${originalSide}" data-witness="${E(wPlain)}">查原文</button><button type="button" class="text-action" data-side="${originalSide}" data-proof="${E(k)}">分析依據</button></span>`:'';
- return `<div class="parse">${sel?`<span class="parse-form">${wHtml}</span><span class="parse-zh">${E(current)}</span><span class="parse-en">${E(englishLabel(b,k))}</span>`:`<span class="fine">${E(a.dcc?.[4]||head?.[1]||'')}</span>`}${disambigHtml}${quickLinks}</div>
- ${sel&&!g?tagLinks(b,k,wPlain):''}`
+ return `<div class="pair-line">${entries}</div>${disambigHtml}`
 }
 
 function spellingChoices(a,hit){
@@ -429,16 +484,9 @@ function spellingChoices(a,hit){
 }
 function summaryBox(){
  const a=panels[originalSide];if(!a||a.l==='pie')return '';
- const b=a.groups[a.i],g=a.l==='gr',hit=hits.find(x=>x[1]===a.h);
- const head=a.d.find(x=>x[0]===(g?'wg':'dc')&&x[2]&&!x[2].includes('Template:'))||a.d.find(x=>x[2]);
- const guide=glossCard(a,b),cn=guide||(a.l==='sa'&&b?.type==='verb'&&b.src==='vy'?a.verbs?.find(v=>v.code===b.code)?.gloss:'')||head?.[2]||hit?.[3]||'尚無簡義，請查閱原典';
- const j=mainpart(b),r=a.verbs?.[0];
- const note=grNotes[a.h]||'';
+ const b=a.groups[a.i],g=a.l==='gr',hit=hits.find(x=>x[0]===a.l&&x[1]===a.h);
+ const r=a.verbs?.[0];
  const related=backLinks.filter(([h])=>h!==a.h);
- const sourceName=a.dcc?'DCC #'+a.dcc[0]+' · 繁中簡義':guide?'編者簡義':!g&&b?.type==='verb'&&b.src==='vy'?'Dhātupāṭha':head?src(head[0]):'';
- const showQuery=hit?.[8]||plain(query,a.l)!==plain(a.h,a.l);
- const method=hit?.[8]&&(typed===hit[7]?inputNames[hit[8]]:'相近拼法');
- const rootBadge=!g&&b?.type==='verb'&&b.src==='vy'&&b.code?`<span class="root-id-pill">詞根 ${E(b.code)}${b.cl?.startsWith('cl')?' · 第 '+b.cl.slice(2)+' 類':''}</span>`:'';
  const rootChips=!g&&r&&a.verbs.length>1?`<div class="rootchip"><span class="rootchip-label">同拼詞根：</span>${a.verbs.slice().sort((x,y)=>Number(y.code===b?.code)-Number(x.code===b?.code)).map(v=>{
   const isAct=v.code===b?.code;
   const sg=sideGloss[v.code]?sideGloss[v.code].split('、')[0]:'';
@@ -447,78 +495,57 @@ function summaryBox(){
  const noteworthySplits=parts.filter(row=>/融合|呼應|DCS|省音|crasis/i.test(String(row.at(-1)||'')));
  const inlineSplits=noteworthySplits.length?`<div class="fine spacer">拆詞提示：${noteworthySplits.slice(0,2).map(row=>row.slice(0,-1).map(q=>jump(q)).join(' + ')+' <span class="badge">'+E(row.at(-1))+'</span>').join('　')}</div>`:'';
 
- const ppBtn=g&&r?`<button type="button" class="drawer-toggle" data-toggle="ppDrawer" aria-expanded="false" aria-controls="ppDrawer">${j>=0?'第 '+(j+1)+' 主要形 · '+ppNames[j]+'（六欄）':'六大主要形'} ▾</button>`:'';
- const dccBtn=a.dcc?`<button type="button" class="drawer-toggle" data-toggle="dccDrawer" aria-expanded="false" aria-controls="dccDrawer">常用義與搭配 ▾</button>`:'';
- const hasAside=Boolean(g&&note);
-
- return `<section class="summarycard ${a.l}" aria-label="詞條摘要">
- <div class="entry-layout ${hasAside?'':'no-aside'}">
-  <div class="entry-primary">
-   <div class="entry-head-row">
-    <div class="entry-head-main">
-     ${showQuery?`${method?`<small class="fine">${E(method)}</small>`:''}<span class="head-query" title="原查詢詞形">${E(query)}</span><span class="head-sep" aria-hidden="true">·</span>`:''}
-     <h1 class="head-lemma">${!g&&b?.type==='verb'?'√':''}${script(a.l,a.h,a.dev)}</h1>
-     ${rootBadge}
-     <span class="readinggloss">${E(cn.slice(0,135))}</span>
-    </div>
-    ${!hasAside&&sourceName?`<span class="entry-source">${E(sourceName)}</span>`:''}
-   </div>
-   <div id="summaryParse" class="parse-zone">${parseZoneHTML()}</div>
-   ${spellingChoices(a,hit)}
-   ${rootChips}
-   ${inlineSplits}
-   ${related.length?'<div class="fine spacer">也見於：'+related.map(([h,c,q])=>readWord(h,a.l,q,c,h+' '+c)).join('　')+'</div>':''}
-  </div>
-  ${hasAside?`<aside class="entry-aside" aria-label="讀法要點">${sourceName?'<span class="entry-source">'+E(sourceName)+'</span>':''}<p class="entry-clue">${E(note)} ${ext(sGuide,'Smyth')}</p></aside>`:''}
- </div>
- <div class="readtabs">
-  <div class="sheet-tablist" role="tablist" aria-label="檢視模式">
-   <button type="button" role="tab" aria-selected="${sheet==='morph'}" data-sheet="morph" class="${sheet==='morph'?'tabon':'taboff'}">比較形態</button>
-   ${(g?['lsj']:info.private?['mw','dc']:['dc']).map(key=>`<button type="button" role="tab" aria-selected="${sheet===key}" data-sheet="${key}" class="${sheet===key?'tabon':'taboff'}">${({lsj:'查 LSJ',mw:'查 MW',dc:'查 DCS'})[key]}</button>`).join('')}
-  </div>
-  <div class="readtabs-tools">
-   ${ppBtn}${dccBtn}
-   ${r?localLink('verbs',{l:a.l,q:a.h,scope:'all'},g?'動詞清單':'動詞根索引'):''}
-   ${!g?localLink('terms',{},'術語索引'):''}
-  </div>
- </div>
- ${g&&r?`<div id="ppDrawer" class="pp-drawer" hidden>${miniPP(r,j)}<div class="tags"><button type="button" class="text-action" data-vhead="0">查看六欄來源與詞幹</button>${localLink('verbs',{l:'gr',q:a.h,scope:'all'},'在動詞清單開啟 →')}</div></div>`:''}
- ${a.dcc?`<div id="dccDrawer" class="dcc-drawer" hidden><p class="fine">${E(a.dcc[2])}　${ext(dcclink,'Dickinson College Commentaries')}</p></div>`:''}
+ const spellings=spellingChoices(a,hit);
+ const more=spellings||rootChips?`<details class="variants"><summary>${spellings?'相近拼法':'同拼詞根'}</summary>${spellings}${rootChips}</details>`:'';
+ return `<section class="summarycard" aria-label="詞條摘要">
+  <div id="summaryParse" aria-live="polite">${parseZoneHTML()}</div>
+  ${inlineSplits}
+  ${related.length?'<div class="fine spacer">也見於：'+related.map(([h,c,q])=>readWord(h,a.l,q,c,h+' '+c)).join('　')+'</div>':''}
+  <div class="reading-tools">${more}</div>
  </section>`
 }
 
 function saveCurrentBookScroll(){
- if(sheet==='morph'||!panels[originalSide])return;
- const h=panels[originalSide].h;
+ if(sheet==='morph'||!panels[bookSide])return;
+ const h=panels[bookSide].h;
  const key=sheet+'|'+h;
  const chosen=$('#bookZone .chosenAnchor');
  const loc=$('#bookStickyLoc')?.textContent||'';
  bookState[key]={scrollY:Math.round(window.scrollY),anchorId:chosen?.id||bookState[key]?.anchorId||'',locText:loc||bookState[key]?.locText||''};
 }
 
-function switchSheet(what,fromRestore=false){
+function switchSheet(what,fromRestore=false,side=bookSide){
  if(!$('#morphZone'))return;
  clearTimeout(scrollTimer);
  if(!fromRestore&&sheet!=='morph'&&what!==sheet)saveCurrentBookScroll();
- const h=panels[originalSide]?.h||'';
+ bookSide=side;
+ const h=panels[bookSide]?.h||'';
  const saved=what!=='morph'?bookState[what+'|'+h]:null;
  sheet=what;
  $('#morphZone').hidden=sheet!=='morph';
  $('#bookZone').hidden=sheet==='morph';
- $$('.readtabs [role="tab"]').forEach(el=>{
-  const on=el.dataset.sheet===sheet;
-  el.className=on?'tabon':'taboff';
-  el.setAttribute('aria-selected',String(on));
- });
+ const summary=$('.summarycard');
+ if(summary)summary.hidden=sheet!=='morph';
  if(sheet==='morph'){
   if(!fromRestore)saveHistoryState();
   return;
  }
  if(lastBook!==sheet+h){
   lastBook=sheet+h;
-  showBook($('#bookZone'),sheet,h,'',true).then(()=>{if(!fromRestore)saveHistoryState()}).catch(fail);
+  const zone=$('#bookZone');
+  showBook(zone,what,h,'',true).then(()=>{
+   if(!zone.isConnected||what!==sheet||side!==bookSide||fromRestore)return;
+   const back=zone.querySelector('.book-return-btn');
+   if(!saved)zone.scrollIntoView({block:'start'});
+   back?.focus({preventScroll:true});
+   saveHistoryState()
+  }).catch(fail);
  }else{
   updateBookReturnLabel();
+  if(!fromRestore){
+   if(!saved?.scrollY)$('#bookZone').scrollIntoView({block:'start'});
+   $('#bookZone .book-return-btn')?.focus({preventScroll:true});
+  }
   if(!fromRestore&&saved){
    if(typeof saved.scrollY==='number'&&saved.scrollY>0){
     window.scrollTo(0,saved.scrollY);
@@ -590,13 +617,14 @@ function catalogueEvents(){
  document.addEventListener('click',e=>{
   const element=e.target.closest('button');if(!element)return;
   const d=element.dataset;
-  if(d.sheet){switchSheet(d.sheet);return}
+  if(d.sheet){switchSheet(d.sheet,false,Number(d.side));return}
   if(d.returnMorph!==undefined){
    saveCurrentBookScroll();
    switchSheet('morph');
    requestAnimationFrame(()=>{
     const target=$(`article[data-panel="${focus}"] td.picked button`)||$(`article[data-panel="${originalSide}"] .matrix button`);
     if(target){target.scrollIntoView({block:'center'});target.focus({preventScroll:true})}
+    else {window.scrollTo(0,0);$('#q').focus({preventScroll:true})}
    });
    return
   }
@@ -629,7 +657,7 @@ function catalogueEvents(){
   }
   if(d.vol){if(route==='read')switchSheet(d.vol);else sendRoute('dictionary',{book:d.vol,h:d.hword});return}
   if(d.verb!=null||d.vhead!=null||d.rootid){
-   const v=d.rootid?panels[originalSide].verbs.find(x=>x.code===d.rootid):d.verb!=null?verbRows[+d.verb]:panels[originalSide].verbs[+d.vhead];
+   const v=d.rootid?panels[originalSide].verbs.find(x=>x.code===d.rootid):d.verb!=null?verbRows[+d.verb]:panels[Number(d.side??originalSide)].verbs[+d.vhead];
    if(v)popup((v.code?'√':'')+v.h+' · '+(v.code?'詞根與代表形':'六大主要形'),verbArticle(v,!v.code),element)
   }
  })

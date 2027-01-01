@@ -23,7 +23,8 @@
    <svg viewBox="0 0 46 52" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M23 4v23m-7-19 14 8m-14 0 14-8M23 20c0 9-16 6-16 18m16-18c0 9 16 6 16 18M23 26v13"/><circle cx="7" cy="41" r="3"/><circle cx="23" cy="42" r="3"/><circle cx="39" cy="41" r="3"/></svg>
    <span class="brand-text"><strong>古希臘語・梵語比較形態學</strong></span>
   </a>
-  <nav aria-label="全書分頁">
+  <button type="button" id="contents" aria-controls="sections" aria-expanded="false">目錄<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16"/></svg></button>
+  <nav id="sections" aria-label="全書分頁">
    <a href="#read">詞形對讀</a>
    <a href="#dictionary">辭典</a>
    <a href="#verbs">動詞索引</a>
@@ -34,7 +35,14 @@
   </nav>
   <div class="edition-wrap">
    <button type="button" id="locale" class="mini" data-no-translate lang="en" aria-label="Switch to English">English</button>
+   <details id="preferences"><summary>設定</summary><div class="prefs"><label for="edition">資料版本</label>
    <select id="edition" class="ghost-select" aria-label="資料版本"><option value="study">非商業版</option><option value="open">公開候選版</option></select>
+   <div class="settings" aria-label="字形顯示設定">
+    <label for="script">梵語</label>
+    <select id="script" class="ghost-select" aria-label="梵語文字顯示"><option value="roman">IAST</option><option value="both">雙行</option><option value="dev">天城文</option></select>
+    <label class="check-opt"><input id="length" type="checkbox"><span>希臘長短音</span></label>
+   </div>
+   </div></details>
   </div>
  </div>
 </header>
@@ -43,10 +51,6 @@
  <section id="controls" aria-label="查詞與顯示設定">
   <form id="finder" role="search">
    <div class="search">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.5 15.5 5 5"/></svg>
-    <input id="q" type="search" aria-label="輸入希臘語、梵語詞形、詞頭或 PIE 祖根" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="輸入詞形、詞頭或祖根，如 ἔλαβον、dadāti、πατρός、*h₁es-">
-    <button type="button" class="mini typing-guide" data-act="roman" aria-haspopup="dialog">打字提示</button>
-    <span class="search-sep" aria-hidden="true"></span>
     <select id="mode" class="ghost-select" aria-label="查詢方式">
      <option value="word">詞形／詞頭</option>
      <option value="head">詞頭起首</option>
@@ -55,24 +59,20 @@
      <option value="cite">引文書證</option>
      <option value="terms">文法術語</option>
     </select>
-    <span class="search-sep" aria-hidden="true"></span>
     <select id="lang" class="ghost-select" aria-label="輸入語言">
      <option value="auto">自動辨識</option>
      <option value="gr">希臘語</option>
      <option value="sa">梵語</option>
      <option value="pie">PIE</option>
     </select>
-    <button class="primary" type="submit">查詢</button>
+    <input id="q" type="search" aria-label="輸入希臘語、梵語詞形、詞頭或 PIE 祖根" required autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="輸入詞形、詞頭或祖根，如 ἔλαβον、dadāti、πατρός、*h₁es-">
+    <button type="button" class="typing-guide" data-act="roman" aria-label="打字提示" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="1.8"/><path d="M5 9h.4m3 0h.4m3 0h.4m3 0h.4m3 0h.4M5 12h.4m3 0h.4m3 0h.4m3 0h.4m3 0h.4M8 15h8"/></svg><span>打字提示</span></button>
+    <button class="primary" type="submit" aria-label="查詢"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.5 15.5 5 5"/></svg><span>查詢</span></button>
    </div>
    <div id="keyPreview" aria-live="polite" hidden></div>
   </form>
   <div class="control-sub">
    <div class="smallline" id="trail" aria-label="候選詞頭與相關操作"></div>
-   <div class="settings" aria-label="字形顯示設定">
-    <label for="script">梵語</label>
-    <select id="script" class="ghost-select" aria-label="梵語文字顯示"><option value="roman">IAST</option><option value="both">雙行</option><option value="dev">天城文</option></select>
-    <label class="check-opt"><input id="length" type="checkbox"><span>希臘長短音</span></label>
-   </div>
   </div>
  </section>
 

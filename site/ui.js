@@ -5,7 +5,7 @@ const ext=(u,t)=>`<a href="${E(u)}" target="_blank" rel="noopener noreferrer" st
 const jump=(q,txt=q,l='auto')=>`<button type="button" class="linkword" data-q="${E(q)}" data-l="${l}">${E(txt)}</button>`;
 const opt=(v,t,a=false)=>`<option value="${E(v)}" ${a?'selected':''}>${E(t)}</option>`;
 const uniq=a=>[...new Set(a)],fmt=n=>Number(n).toLocaleString('en-US');
-const ln={gr:'Ancient Greek',sa:'Sanskrit',pie:'Proto-Indo-European'},names={gr:'古希臘語',sa:'梵語',pie:'原始印歐語'};
+const names={gr:'古希臘語',sa:'梵語',pie:'原始印歐語'};
 
 let info,ed='study',route='read',query='δίδομεν',lang='auto',hits=[],parts=[],panels=[],picked='',focus=0,queryID=0,rootRows=[],pinned=false,rel=null,rootFilter='',rootMode='',rootPage=0;
 let modalOpener=null,scrollTimer=null;
@@ -29,7 +29,11 @@ function src(id){return info.sources[id]?.[1]||id}
 function source(id,name){return ext(info.sources[id][3],name||src(id))}
 function script(l,rom,dev){
  let x=$('#script').value;
- if(l==='sa')return (x!=='dev'?E(rom):'')+(x!=='roman'&&dev?`<span class="dev">${E(dev)}</span>`:'');
+ if(l==='sa'){
+  if(!dev||x==='roman')return E(rom);
+  const nagari=`<span class="dev" lang="sa">${E(dev)}</span>`;
+  return x==='both'?`<span lang="sa-Latn">${E(rom)}</span>`+nagari:nagari
+ }
  if(l==='gr')return E($('#length').checked?rom:ulen(rom));
  return E(rom)
 }
@@ -51,7 +55,7 @@ function buildHistoryState(){
  if(route==='read'&&panels.length){
   if(sheet!=='morph')saveCurrentBookScroll();
   Object.assign(base,{
-   query,typed,lang,sheet,originalSide,focus,picked,pinned,rel,
+   query,typed,lang,sheet,originalSide,bookSide,focus,picked,pinned,rel,
    panelSpecs:panels.map(p=>({l:p.l,h:p.h,q:p.q,groupKey:p.groups[p.i]?.key||''})),
    bookState:{...bookState}
   });
@@ -95,6 +99,7 @@ async function restoreReadState(st,token){
  rel=st.rel??panels[originalSide]?.b?.[0]??null;
  bookState=st.bookState?{...st.bookState}:{};
  const wantedSheet=st.sheet==='mw'&&!info.private?'dc':(st.sheet||'morph');
+ bookSide=panels[st.bookSide]?st.bookSide:originalSide;
  sheet=wantedSheet;
  lastBook=null;
  trail();
@@ -123,8 +128,11 @@ async function load(){
   $('#edition option[value="study"]').disabled=!info.studyAvailable;
   $('#foot').textContent=(ed==='study'?'非商業版':'公開候選版')+'　·　'+Object.keys(info.sources).length+' 份來源';
  }
+ $('nav a.on')?.removeAttribute('aria-current');
  $('nav a.on')?.classList.remove('on');
  $('nav a[href="#'+route+'"]')?.classList.add('on');
+ $('nav a.on')?.setAttribute('aria-current','page');
+ document.body.dataset.route=route;
  $('#controls').hidden=route!=='read';
  $('#live').textContent='';
  document.title='古希臘語・梵語比較形態學';
@@ -263,7 +271,7 @@ async function choose(hit,q,t='',token=++queryID,code='',show=''){
  panels=[a,...add];
  // Desktop keeps Greek left, Sanskrit right; mobile puts queried folio first via CSS order: -1
  if(a.l==='sa'&&panels.length===2){panels.reverse();focus=1}
- originalSide=focus;lastBook=null;
+ bookSide=originalSide=focus;lastBook=null;
  sheet=a.l==='pie'?'morph':show==='auto'?getbook(a.l):info.books.books[show]?show:'morph';
  const b=a.groups[a.i];picked=b?.sel||'';
  if(code&&b&&b.type==='verb'&&b.code===code&&!picked)picked=b.cells['3-sg']?'3-sg':'';
@@ -309,7 +317,10 @@ function trail(){
  const options=!hits.length?'<span class="trail-label">示例</span>'+['ἔλαβον','didvmi','dadAti','πατρός','*h₁es-'].map(x=>jump(x)).join(''):
   roman?languages.map(l=>group(names[l],hits.filter(h=>h[0]===l))).join(separator):group('候選',hits);
  const action=(act,title)=>`<button type="button" class="smtxt" data-act="${act}">${title}</button>`;
- $('#trail').innerHTML=[options,hits.length&&action('analyses','全部分析'),parts.length&&action('parts','連音拆詞'),action('compare','自選並排')].filter(Boolean).join(separator)
+ const exact=hits.filter(x=>x[2]>=100);
+ const related=exact.length>1?exact.slice(0,4).map(candidate).join(''):'';
+ const analyses=hits.length?action('analyses','全部分析'):'';
+ $('#trail').innerHTML=[!panels.length?options:related,analyses,parts.length&&action('parts','連音拆詞')].filter(Boolean).join(separator)
 }
 function keyPreview(){
  const box=$('#keyPreview'),q=$('#q').value.trim(),l=$('#lang').value;
@@ -382,13 +393,13 @@ function cellMatchState(a,i,b,k){
 
 function drawMatrix(a,i,b){
  let decl=b.type==='decl',other=!['verb','decl'].includes(b.type);
- let rr=decl?(a.l==='gr'?['nom','acc','gen','dat','voc']:cases):['1','2','3'],nn=nums;
+ let rr=decl?(a.l==='gr'?['nom','acc','gen','dat','voc']:cases):['1','2','3'],nn=['sg','du','pl'];
  if(other){rr=uniq(Object.keys(b.cells).map(v=>v.split('-')[0]));nn=['all']}
  const st0=cellMatchState(a,i,b,rr[0]+'-'+nn[0]);
  const cap=[a.h,b.title,src(b.src),b.period,b.code].filter(Boolean).join(' · ');
 
  const mat=`<div class="matrix-wrap"><table class="matrix"><caption class="sr-only">${E(cap)}</caption><thead><tr><th scope="col">${decl?'格':other?'類型':'人稱'}</th>${nn.map(n=>'<th scope="col">'+(n==='all'?'形式':C[n]+'數')+'</th>').join('')}</tr></thead>
- <tbody>${rr.map(y=>`<tr><th scope="row">${decl?C[y]+'格':other?(C[y]||'詞形'):'第 '+y}</th>${nn.map(n=>{
+ <tbody>${rr.map(y=>`<tr><th scope="row">${decl?C[y]+'格':other?(C[y]||'詞形'):'第 '+y+' 人稱'}</th>${nn.map(n=>{
   const k=y+'-'+n,rows=b.cells[k];
   if(!rows){
    const missing=statusOf(a,b,y,n);
@@ -409,7 +420,7 @@ function drawMatrix(a,i,b){
  const legend=`<div class="matrix-legend"><span>${E(warning)}</span>${panels.length>1?`<span class="legend-chip"><span class="legend-swatch swatch-picked"></span>已選</span><span class="legend-chip"><span class="legend-swatch swatch-related"></span>直接對應</span>${decl?'<span class="legend-chip"><span class="legend-swatch swatch-fn"></span>虛框：部分用法對應</span>':''}`:''}${!st0.match?'<span>兩表構造不同，未自動配對</span>':''}<span>— 資料未收</span></div>`;
 
  const explainHtml=st0.current&&b.cells[st0.current]?cellNote(a,b,st0.current,i):'';
- return mat+legend+`<div class="explain-slot" data-explain-for="${i}">${explainHtml}</div>`
+ return mat+quickMenu(a,i)+legend+`<div class="explain-slot" data-explain-for="${i}">${explainHtml}</div>`
 }
 
 function cellNote(a,b,k,i){
@@ -433,38 +444,25 @@ function onPhone(i,k,b){
   const rows=a.groups[a.i]?.cells[r+'-'+n];
   if(rows){
    const fnNote=r+'-'+n!==k?'（功能對應）':'';
-   out.push(`<div class="phonepair"><div class="phonepair-left"><span class="fine">${E(names[a.l]+' · '+lab(r+' '+n)+fnNote)}</span><strong class="lex">${uniq(rows.map(x=>word(a,x))).join(' ／ ')}</strong></div><button type="button" class="mini" data-scroll-panel="${j}">看${E(names[a.l])}全表 ↓</button></div>`)
+   out.push(`<div class="phonepair"><div class="phonepair-left"><span class="fine">${E(names[a.l]+' · '+lab(r+' '+n)+fnNote)}</span><strong class="lex">${uniq(rows.map(x=>word(a,x))).join(' ／ ')}</strong></div><button type="button" class="mini" data-scroll-panel="${j}">看${E(names[a.l])}全表</button></div>`)
   }
  });
  return out.join('')
 }
 
 function drawPanel(a,i){
- const b=a.groups[a.i],title=a.d.find(r=>r[0]==='wg'||r[0]==='ws')||a.d.find(r=>r[0]==='dc'||r[0]==='lsj'||r[0]==='mw')||a.d[0];
- const gloss=glossCard(a,b)||(b&&a.l==='sa'&&['verb','stem'].includes(b.type)?(a.b[0]?.[0]?a.b[0][4]:a.d.find(r=>r[1]==='root')?.[2]||a.d.find(r=>r[4]===b.code)?.[2]):'')||title?.[2]||a.b[0]?.[4]||'請參閱下方來源';
- const isQueried=i===originalSide;
- const mismatched=panels.some(x=>x.differentRoot)&&!pinned;
- const [p,,, , , ,typ]=(mismatched?null:rel)||[];
- let relBadge='';
- if(!isQueried&&panels.length>1&&a.l!=='pie'){
-  if(mismatched)relBadge='<span class="folio-rel-tag folio-rel-pinned">原配對（異根暫停）</span>';
-  else if(pinned&&typ!=='pattern')relBadge='<span class="folio-rel-tag folio-rel-pinned">自選對照（不同源）</span>';
-  else if(!p)relBadge='<span class="folio-rel-tag folio-rel-parallel">構詞平行（不同祖根）</span>';
-  else relBadge=`<span class="folio-rel-tag folio-rel-cognate">同源詞 ${E(p)}</span>`;
- }
- const headLine=isQueried&&a.l!=='pie'
-  ? `<div class="folio-head"><h2 class="lemma">${(a.l==='sa'&&b?.type==='verb'?'√':'')+script(a.l,a.h,a.dev)}</h2><span class="fine">${E(b?.title||'')}</span></div>`
-  : `<div class="folio-head"><h2 class="lemma">${(a.l==='sa'&&b?.type==='verb'?'√':'')+script(a.l,a.h,a.dev)}</h2><span class="gloss">${E(gloss.length>72?gloss.slice(0,71).trimEnd()+'…':gloss.replace(/[ ·]+$/,''))}</span></div>`;
+ const b=a.groups[a.i],isQueried=i===originalSide;
+ const lemma=(a.l==='sa'&&b?.type==='verb'?'√':'')+script(a.l,a.h,a.dev);
  return `<article class="folio ${a.l}" data-panel="${i}" data-queried="${isQueried}">
  <div class="folio-top">
-  <span class="lang-label">${names[a.l]}<small class="lang-en">${ln[a.l]}</small>${b?.src==='vy'&&b.code?' <small class="mono">· '+E(b.code)+'</small>':''}${relBadge}</span>
-  <div class="tags">
-   ${!isQueried&&panels.length>1?`<button type="button" class="text-action back-to-queried" data-scroll-panel="${originalSide}">↑ 回到${E(names[panels[originalSide].l])}</button>`:''}
-   <button type="button" class="bare" data-act="switch">換詞 ⇄</button>
+  <h2>${names[a.l]}<span class="lemma">${lemma}</span></h2>
+  <div class="folio-links">
+   ${!isQueried&&panels.length>1?`<button type="button" class="back-to-queried" data-scroll-panel="${originalSide}">回到${E(names[panels[originalSide].l])}</button>`:''}
+   <button type="button" data-act="switch">換詞</button>
+   ${b?`<button data-list="${i}">全部 ${fmt(a.groups.length)}</button>`:''}
   </div>
  </div>
- ${headLine}
- ${b?quickMenu(a,i)+groupSelector(a)+drawMatrix(a,i,b):'<p class="fine gap">此拼寫收有詞條或原文，尚無獨立範式表；請查看下方辭典或切換資料版本。</p>'}
+ ${b?groupSelector(a)+drawMatrix(a,i,b):'<p class="fine gap">此拼寫收有詞條或原文，尚無獨立範式表；請查看下方辭典或切換資料版本。</p>'}
  ${entry(a)}${family(a)}
  ${a.l!=='pie'?`<details class="info"><summary>原文詞位（${fmt(Object.values(a.count).reduce((v,x)=>v+x,0))}）</summary><div class="tags spacer">${Object.entries(a.count).filter(([,n])=>n).map(([id,n])=>'<button type="button" class="mini" data-only="'+id+'" data-witness="">'+E(src(id))+' · '+fmt(n)+'</button>').join('')}</div>${readings(a.x.slice(0,5))}<div class="spacer"><button type="button" class="mini" data-witness="">瀏覽全部用例</button></div></details>`:''}
  </article>`
@@ -476,9 +474,21 @@ function draw(){
  const mismatched=panels.some(a=>a.differentRoot)&&!pinned;
  const [p,g,s,la,gl,id,typ,note,ref,stamp]=(mismatched?null:rel)||[];
  const badgeCls=mismatched?'badge-warn':pinned&&typ==='pattern'?'badge-parallel':pinned?'badge-pinned':!rel?'':!p?'badge-parallel':'badge-cognate';
- let title=mismatched?'同拼異根（暫停原詞族）':pinned&&typ==='pattern'?'構詞平行（不同祖根）':pinned?'自選對照（不表同源）':!rel?'單語詞條':!p?'構詞平行（不同祖根）':typ==='ie'?'IE-CoR 同源候選':'同源詞族';
+ const title=mismatched?'同拼異根（暫停原詞族）':pinned&&typ==='pattern'?'構詞平行（不同祖根）':pinned?'自選對照（不表同源）':!rel?'單語詞條':!p?'構詞平行（不同祖根）':typ==='ie'?'IE-CoR 同源候選':'同源詞族';
  const barNoteText=mismatched?'目前所選根號或動詞類別不同，已暫停原先詞族判定；保留並排供核對。':note?note:pinned?'自選並排僅供格位比讀，不代表具有共同詞源。':'尚未指定可靠同源配對；可展開詞族候選、開構詞對照，或點「換詞」自選第二個詞。';
- let bar=`<div class="bar"><div class="bar-grid"><div class="bar-left"><div class="tags"><span class="badge ${badgeCls}">${title}</span>${p?jump(p,p,'pie'):''}${gl?'<strong>'+E(gl)+'</strong>':''}${la?'<span class="lex">Lat. '+E(la)+'</span>':''}</div><div class="bar-actions">${ref?ext(ref,typ==='ie'?'IE-CoR '+id:'比較依據'):''}${stamp?ext('https://www.youtube.com/watch?v=m-qr4a-m8CM&t='+stamp+'s','影片 '+Math.floor(stamp/60)+':'+String(stamp%60).padStart(2,'0')):''}${!pinned?comparisonPath(g):''}${panels.some(a=>a.l!=='pie')?'<button type="button" class="text-action" data-act="parallel">構詞對照</button>':''}${pinned?'<button type="button" class="text-action" data-act="restore">恢復自動對照</button>':''}</div></div><p class="bar-note">${E(barNoteText)}</p></div></div>`;
+ const path=!pinned?comparisonPath(g):'';
+ const relationLabel=gl==='鼻音中綴'?'現在詞幹的鼻音中綴':gl;
+ const actions=`${panels.some(a=>a.l!=='pie')?'<button data-act="parallel">構詞對照</button>':''}${pinned?'<button data-act="restore">恢復自動對照</button>':'<button data-act="compare">自選並排</button>'}`;
+ let bar=(panels[0].l==='pie'?`<h1 class="proto-head">${E(panels[0].h)}</h1>`:'')+`<section class="relation">
+  <div class="relation-line">
+   <strong class="${badgeCls}">${title}</strong>${p?jump(p,p,'pie'):''}${relationLabel?'<span>'+E(relationLabel)+'</span>':''}
+   <div>${path}${actions}</div>
+  </div>
+  <details><summary>對照說明與依據</summary>
+   <p>${E(barNoteText)}</p>
+   <div class="tags">${la?'<span class="lex">Lat. '+E(la)+'</span>':''}${ref?ext(ref,typ==='ie'?'IE-CoR '+id:'比較依據'):''}${stamp?ext('https://www.youtube.com/watch?v=m-qr4a-m8CM&t='+stamp+'s','影片 '+Math.floor(stamp/60)+':'+String(stamp%60).padStart(2,'0')):''}</div>
+  </details>
+ </section>`;
  if(panels.length===3)bar+=`<div class="columns single">${drawPanel(panels[0],0)}</div><h2 class="gap">希臘語與梵語反映</h2>`;
  const spreadCls=panels.length===1?'single':'bilingual-spread';
  const render=bar+`<div class="columns ${spreadCls}">${panels.map((a,i)=>panels.length===3&&!i?'':drawPanel(a,i)).join('')}</div>`;
@@ -490,7 +500,7 @@ function draw(){
 
 /* ===== In-Place Cell Selection (Preserves Keyboard Focus & Zero Scroll Jump — K1 / C1 / C2) ===== */
 function selectCellInPlace(i,k){
- const a=panels[i];if(!a||!a.groups[a.i])return;
+ const a=panels[i];if(!a?.groups[a.i]?.cells[k])return;
  focus=i;picked=k;
  const groupChanged=sync();
  if(groupChanged){
@@ -504,11 +514,9 @@ function selectCellInPlace(i,k){
  panels.forEach((pa,pi)=>{
   const b=pa.groups[pa.i];if(!b)return;
   const art=$(`article[data-panel="${pi}"]`);if(!art)return;
-  let activeKey='';
   art.querySelectorAll('td[data-td]').forEach(td=>{
    const ck=td.dataset.td;
    const st=cellMatchState(pa,pi,b,ck);
-   if(st.isPicked||st.isRelated||st.isFunctional&&ck===st.current)activeKey=st.current;
    td.className=st.isPicked?'picked':st.isRelated?'related':st.isFunctional?'functional':'';
    const btn=td.querySelector('button[data-cell]');
    if(btn){
@@ -528,12 +536,16 @@ function selectCellInPlace(i,k){
   }
  });
  const parseSlot=$('#summaryParse');
- if(parseSlot)parseSlot.innerHTML=parseZoneHTML();
+ if(parseSlot){
+  const open=[...parseSlot.querySelectorAll('details')].map(d=>d.open);
+  parseSlot.innerHTML=parseZoneHTML();
+  parseSlot.querySelectorAll('details').forEach((d,j)=>{d.open=open[j]});
+ }
  updateBookReturnLabel();
  saveHistoryState();
 }
 
-const grid=(header,values)=>'<div class="scroller"><table class="widegrid"><thead><tr>'+header.map(v=>'<th scope="col">'+E(v)+'</th>').join('')+'</tr></thead><tbody>'+values.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const grid=(header,values)=>'<div class="scroller"><table class="widegrid"><thead><tr>'+header.map(v=>'<th scope="col">'+E(v)+'</th>').join('')+'</tr></thead><tbody>'+values.map(row=>'<tr>'+row.map((v,i)=>'<td>'+(route==='evidence'?'<span aria-hidden="true" class="grid-label">'+E(header[i])+'</span>':'')+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const heading=(cn,txt)=>`<div class="heading"><h1>${cn}</h1><p>${txt}</p></div>`;
 
 /* ===== Tab 5: Paradigm Index (Classes — C3) ===== */
@@ -573,7 +585,7 @@ function evidence(){
  const edTitle=ed==='study'?'非商業版':'公開候選版';
  $('#view').innerHTML=heading('資料與覆蓋',ed==='study'?'非商業版另含 MW、MW 名詞詞幹及 UD 希臘語料（共 '+ids.length+' 份來源），請依各層條款署名、限非商業使用及相同方式分享。':'公開候選版已隔離研究限定模組（共 '+ids.length+' 份來源），未收 MW 本機全文；公開前仍須履行署名與同授權義務。')+
  `<section class="section-block"><div class="between"><h2>${E(edTitle)}</h2><span class="badge ${ed==='study'?'badge-warn':'badge-cognate'}">${ids.length} 份來源</span></div>
- <div class="ledger-metrics">${[['head','詞條記錄'],['form','形態分析'],['ex','語料詞位'],['kin','詞族記錄']].map(([k,t])=>`<div><div class="counter">${fmt(sum(k))}</div><small>${t}</small></div>`).join('')}</div>
+ <div class="ledger-metrics">${grid(['詞條記錄','形態分析','語料詞位','詞族記錄'],[['head','form','ex','kin'].map(k=>fmt(sum(k)))])}</div>
  <p>以下按詞頭原拼去重，計算能接至至少一筆形態分析的交集；未扣除不變詞，亦不預設同形異義已全數分開。</p>
  ${grid(['語言','詞條拼法','有形態資料詞頭','兩者交集','交集比例'],Object.entries(coverage).map(([l,c])=>[names[l],fmt(c.entries),fmt(c.any),fmt(c.both),(c.both*100/c.entries).toFixed(1)+'%']))}
  <p class="fine spacer">交集不代表整張範式齊備；希臘常規直說式無 1 雙故以 8 格計，Ζεύς 與 πολύς 保留已知缺格基準。</p></section>
@@ -679,16 +691,28 @@ document.addEventListener('click',async e=>{
  try{
   if(d.close!==undefined){modal.close();return}
   if(d.q!==undefined){if(modal.open)modal.close();go(d.q,d.l);return}
+  if(d.volumeIndex!==undefined){
+   const section=$$('.library-col')[Number(d.volumeIndex)];
+   if(section){section.scrollIntoView({block:'start'});section.querySelector('a')?.focus({preventScroll:true})}
+   return
+  }
   if(d.page!==undefined){drawRoots(+d.page);saveHistoryState();return}
   if(d.parallel!==undefined){modal.close();await useParallel(+d.parallel);return}
   if(d.other!==undefined){$('#otherq').value=d.other;await findOther(d.other);return}
   if(d.pick!==undefined){modal.close();await selectOther(+d.pick);return}
   if(d.hit!==undefined){if(modal.open)modal.close();const h=hits[+d.hit],r=h[4][d.reading];await choose(h,r?r[0]:d.spelling||h[7]||typed,r?r[1]+'@'+r[2]:'');return}
   if(d.cell!==undefined){selectCellInPlace(i,d.cell);return}
-  if(d.quickcell!==undefined){selectCellInPlace(i,d.quickcell);return}
+  if(d.quickcell!==undefined){
+   selectCellInPlace(i,d.quickcell);
+   $(`button[data-quickcell="${CSS.escape(d.quickcell)}"]`)?.focus({preventScroll:true});
+   return
+  }
   if(d.scrollPanel!==undefined){
    const target=$(`article[data-panel="${d.scrollPanel}"]`);
-   if(target){target.scrollIntoView({behavior:'smooth',block:'start'})}
+   if(target){
+    target.scrollIntoView({block:'start'});
+    (target.querySelector('td:is(.picked,.related,.functional) button')||target.querySelector('button'))?.focus({preventScroll:true})
+   }
    return
   }
   if(d.path!==undefined){showPath(+d.path,el);return}
@@ -711,6 +735,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{
  let el=e.target;
  if(el.id==='edition'){
+  prefs.open=false;
   ed=el.value;info=null;rootRows=[];lastBook=null;bookState={};
   if(sheet==='mw'&&ed==='open')sheet='morph';
   if(route==='read')go(query,lang);
@@ -722,7 +747,8 @@ document.addEventListener('change',e=>{
   return
  }
  if(['length','script'].includes(el.id)){
-  if(route==='read'){
+  if(route==='verbs'&&$('#verbScript')){$('#verbScript').value=$('#script').value;verbPage(current().s,++queryID).catch(fail);return}
+  if(route==='read'&&sheet==='morph'&&panels.length){
    const activeId=el.id;
    draw();
    document.getElementById(activeId)?.focus({preventScroll:true});
@@ -742,7 +768,7 @@ document.addEventListener('change',e=>{
 
 document.addEventListener('submit',e=>{
  e.preventDefault();
- if(e.target.id==='finder'){const q=$('#q').value.trim();if(q)readSearch(q,$('#lang').value,$('#mode').value)}
+ if(e.target.id==='finder'){$('#keyPreview').hidden=true;$('#q').blur();const q=$('#q').value.trim();if(q)readSearch(q,$('#lang').value,$('#mode').value)}
  if(e.target.id==='otherform')findOther($('#otherq').value.trim()).catch(fail)
 });
 
@@ -752,6 +778,29 @@ window.addEventListener('hashchange',()=>{
 });
 
 // Keyboard UX: '/' focuses active page search; Arrow keys navigate inside paradigm matrix!
+const navButton=$('#contents'),prefs=$('#preferences');
+function showNavigation(open){
+ navButton.setAttribute('aria-expanded',String(open));
+ if(open)prefs.open=false
+}
+navButton.addEventListener('click',()=>showNavigation(navButton.getAttribute('aria-expanded')!=='true'));
+document.addEventListener('click',e=>{
+ if(!navButton.contains(e.target))showNavigation(false);
+ if(!prefs.contains(e.target))prefs.open=false;
+ if(!e.target.closest('#finder'))$('#keyPreview').hidden=true
+});
+document.addEventListener('focusin',e=>{
+ if(!e.target.closest('.masthead'))showNavigation(false);
+ if(!prefs.contains(e.target))prefs.open=false;
+ if(!e.target.closest('#finder'))$('#keyPreview').hidden=true
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||modal.open)return;
+ if(prefs.open){prefs.open=false;prefs.querySelector('summary').focus()}
+ if(navButton.getAttribute('aria-expanded')==='true'){showNavigation(false);navButton.focus()}
+ $('#keyPreview').hidden=true
+});
+
 document.addEventListener('keydown',e=>{
  if(modal.open)return;
  const tag=document.activeElement?.tagName;
@@ -784,7 +833,7 @@ function quickMenu(a,i){
  const inLayerTerms=uniq(a.groups.filter(x=>x.layer===g.layer).map(category));
  const allTerms=uniq([...inLayerTerms,...a.groups.map(category)]).filter(Boolean);
  const curTerm=category(g);
- return `<div class="shortcuts" aria-label="切換屈折系統"><button type="button" data-list="${i}" class="all-btn">全部 ${fmt(a.groups.length)}</button>${allTerms.map(t=>{
+ return `<div class="shortcuts" aria-label="切換屈折系統">${allTerms.map(t=>{
   let j=a.groups.findIndex(z=>z.layer===g.layer&&category(z)===t);
   const inLayer=j>=0;
   if(!inLayer)j=a.groups.findIndex(z=>category(z)===t);

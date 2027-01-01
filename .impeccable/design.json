@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-01T11:44:54Z",
+  "title": "Design System: 古希臘語・梵語比較形態學",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "紙白",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0)",
+          "oklch(26% 0.0000 0)",
+          "oklch(38% 0.0000 0)",
+          "oklch(49% 0.0000 0)",
+          "oklch(61% 0.0000 0)",
+          "oklch(72% 0.0000 0)",
+          "oklch(84% 0.0000 0)",
+          "oklch(95% 0.0000 0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "墨色",
+        "canonical": "#162534",
+        "tonalRamp": [
+          "oklch(15% 0.0098 249.3)",
+          "oklch(26% 0.0196 249.3)",
+          "oklch(38% 0.0298 249.3)",
+          "oklch(49% 0.0350 249.3)",
+          "oklch(61% 0.0315 249.3)",
+          "oklch(72% 0.0235 249.3)",
+          "oklch(84% 0.0137 249.3)",
+          "oklch(95% 0.0042 249.3)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "灰藍正文",
+        "canonical": "#354c64",
+        "tonalRamp": [
+          "oklch(15% 0.0139 250.2)",
+          "oklch(26% 0.0278 250.2)",
+          "oklch(38% 0.0421 250.2)",
+          "oklch(49% 0.0496 250.2)",
+          "oklch(61% 0.0446 250.2)",
+          "oklch(72% 0.0332 250.2)",
+          "oklch(84% 0.0193 250.2)",
+          "oklch(95% 0.0059 250.2)"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "灰藍註解",
+        "canonical": "#50677d",
+        "tonalRamp": [
+          "oklch(15% 0.0125 247.6)",
+          "oklch(26% 0.0250 247.6)",
+          "oklch(38% 0.0380 247.6)",
+          "oklch(49% 0.0447 247.6)",
+          "oklch(61% 0.0402 247.6)",
+          "oklch(72% 0.0300 247.6)",
+          "oklch(84% 0.0174 247.6)",
+          "oklch(95% 0.0054 247.6)"
+        ]
+      },
+      "hair": {
+        "role": "neutral",
+        "displayName": "細分隔線",
+        "canonical": "#dce6f0",
+        "tonalRamp": [
+          "oklch(15% 0.0049 248.0)",
+          "oklch(26% 0.0097 248.0)",
+          "oklch(38% 0.0147 248.0)",
+          "oklch(49% 0.0174 248.0)",
+          "oklch(61% 0.0156 248.0)",
+          "oklch(72% 0.0116 248.0)",
+          "oklch(84% 0.0068 248.0)",
+          "oklch(95% 0.0021 248.0)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "欄線",
+        "canonical": "#c8d7e6",
+        "tonalRamp": [
+          "oklch(15% 0.0074 248.1)",
+          "oklch(26% 0.0148 248.1)",
+          "oklch(38% 0.0224 248.1)",
+          "oklch(49% 0.0264 248.1)",
+          "oklch(61% 0.0237 248.1)",
+          "oklch(72% 0.0177 248.1)",
+          "oklch(84% 0.0103 248.1)",
+          "oklch(95% 0.0032 248.1)"
+        ]
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "表頭底色",
+        "canonical": "#f1f6fb",
+        "tonalRamp": [
+          "oklch(15% 0.0024 247.9)",
+          "oklch(26% 0.0048 247.9)",
+          "oklch(38% 0.0073 247.9)",
+          "oklch(49% 0.0086 247.9)",
+          "oklch(61% 0.0077 247.9)",
+          "oklch(72% 0.0057 247.9)",
+          "oklch(84% 0.0033 247.9)",
+          "oklch(95% 0.0010 247.9)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "辭典藍",
+        "canonical": "#1d5da0",
+        "tonalRamp": [
+          "oklch(15% 0.0351 253.0)",
+          "oklch(26% 0.0702 253.0)",
+          "oklch(38% 0.1066 253.0)",
+          "oklch(49% 0.1254 253.0)",
+          "oklch(61% 0.1129 253.0)",
+          "oklch(72% 0.0840 253.0)",
+          "oklch(84% 0.0489 253.0)",
+          "oklch(95% 0.0150 253.0)"
+        ]
+      },
+      "accent-deep": {
+        "role": "primary",
+        "displayName": "深藍",
+        "canonical": "#103e70",
+        "tonalRamp": [
+          "oklch(15% 0.0277 253.9)",
+          "oklch(26% 0.0554 253.9)",
+          "oklch(38% 0.0842 253.9)",
+          "oklch(49% 0.0990 253.9)",
+          "oklch(61% 0.0891 253.9)",
+          "oklch(72% 0.0663 253.9)",
+          "oklch(84% 0.0386 253.9)",
+          "oklch(95% 0.0119 253.9)"
+        ]
+      },
+      "accent-mid": {
+        "role": "primary",
+        "displayName": "選項框",
+        "canonical": "#7295b8",
+        "tonalRamp": [
+          "oklch(15% 0.0183 248.9)",
+          "oklch(26% 0.0366 248.9)",
+          "oklch(38% 0.0556 248.9)",
+          "oklch(49% 0.0654 248.9)",
+          "oklch(61% 0.0589 248.9)",
+          "oklch(72% 0.0438 248.9)",
+          "oklch(84% 0.0255 248.9)",
+          "oklch(95% 0.0078 248.9)"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "淡藍",
+        "canonical": "#e8f3ff",
+        "tonalRamp": [
+          "oklch(15% 0.0056 250.4)",
+          "oklch(26% 0.0112 250.4)",
+          "oklch(38% 0.0170 250.4)",
+          "oklch(49% 0.0200 250.4)",
+          "oklch(61% 0.0180 250.4)",
+          "oklch(72% 0.0134 250.4)",
+          "oklch(84% 0.0078 250.4)",
+          "oklch(95% 0.0024 250.4)"
+        ]
+      },
+      "ochre": {
+        "role": "secondary",
+        "displayName": "赭色",
+        "canonical": "#854c00",
+        "tonalRamp": [
+          "oklch(15% 0.0301 63.4)",
+          "oklch(26% 0.0603 63.4)",
+          "oklch(38% 0.0915 63.4)",
+          "oklch(49% 0.1077 63.4)",
+          "oklch(61% 0.0969 63.4)",
+          "oklch(72% 0.0721 63.4)",
+          "oklch(84% 0.0420 63.4)",
+          "oklch(95% 0.0129 63.4)"
+        ]
+      },
+      "ochre-line": {
+        "role": "secondary",
+        "displayName": "功能對應框",
+        "canonical": "#a76805",
+        "tonalRamp": [
+          "oklch(15% 0.0347 68.3)",
+          "oklch(26% 0.0694 68.3)",
+          "oklch(38% 0.1054 68.3)",
+          "oklch(49% 0.1240 68.3)",
+          "oklch(61% 0.1116 68.3)",
+          "oklch(72% 0.0831 68.3)",
+          "oklch(84% 0.0484 68.3)",
+          "oklch(95% 0.0149 68.3)"
+        ]
+      },
+      "ochre-soft": {
+        "role": "secondary",
+        "displayName": "淡黃",
+        "canonical": "#fff7de",
+        "tonalRamp": [
+          "oklch(15% 0.0095 92.3)",
+          "oklch(26% 0.0189 92.3)",
+          "oklch(38% 0.0287 92.3)",
+          "oklch(49% 0.0338 92.3)",
+          "oklch(61% 0.0304 92.3)",
+          "oklch(72% 0.0226 92.3)",
+          "oklch(84% 0.0132 92.3)",
+          "oklch(95% 0.0041 92.3)"
+        ]
+      },
+      "picked": {
+        "role": "primary",
+        "displayName": "選格藍",
+        "canonical": "#d9ebff",
+        "tonalRamp": [
+          "oklch(15% 0.0093 251.0)",
+          "oklch(26% 0.0187 251.0)",
+          "oklch(38% 0.0283 251.0)",
+          "oklch(49% 0.0333 251.0)",
+          "oklch(61% 0.0300 251.0)",
+          "oklch(72% 0.0223 251.0)",
+          "oklch(84% 0.0130 251.0)",
+          "oklch(95% 0.0040 251.0)"
+        ]
+      },
+      "cell-ink": {
+        "role": "primary",
+        "displayName": "格內深藍",
+        "canonical": "#134d8c",
+        "tonalRamp": [
+          "oklch(15% 0.0334 254.2)",
+          "oklch(26% 0.0669 254.2)",
+          "oklch(38% 0.1015 254.2)",
+          "oklch(49% 0.1194 254.2)",
+          "oklch(61% 0.1075 254.2)",
+          "oklch(72% 0.0800 254.2)",
+          "oklch(84% 0.0466 254.2)",
+          "oklch(95% 0.0143 254.2)"
+        ]
+      },
+      "focus-cell": {
+        "role": "primary",
+        "displayName": "表格焦點",
+        "canonical": "#0b385e",
+        "tonalRamp": [
+          "oklch(15% 0.0229 249.0)",
+          "oklch(26% 0.0458 249.0)",
+          "oklch(38% 0.0696 249.0)",
+          "oklch(49% 0.0819 249.0)",
+          "oklch(61% 0.0737 249.0)",
+          "oklch(72% 0.0548 249.0)",
+          "oklch(84% 0.0319 249.0)",
+          "oklch(95% 0.0098 249.0)"
+        ]
+      },
+      "focus-search": {
+        "role": "primary",
+        "displayName": "查詢焦點",
+        "canonical": "#9ac5f1",
+        "tonalRamp": [
+          "oklch(15% 0.0217 249.4)",
+          "oklch(26% 0.0434 249.4)",
+          "oklch(38% 0.0659 249.4)",
+          "oklch(49% 0.0775 249.4)",
+          "oklch(61% 0.0698 249.4)",
+          "oklch(72% 0.0520 249.4)",
+          "oklch(84% 0.0302 249.4)",
+          "oklch(95% 0.0093 249.4)"
+        ]
+      },
+      "relation": {
+        "role": "neutral",
+        "displayName": "對照說明底色",
+        "canonical": "#f4f8fc",
+        "tonalRamp": [
+          "oklch(15% 0.0019 247.9)",
+          "oklch(26% 0.0038 247.9)",
+          "oklch(38% 0.0058 247.9)",
+          "oklch(49% 0.0068 247.9)",
+          "oklch(61% 0.0062 247.9)",
+          "oklch(72% 0.0046 247.9)",
+          "oklch(84% 0.0027 247.9)",
+          "oklch(95% 0.0008 247.9)"
+        ]
+      },
+      "warning": {
+        "role": "secondary",
+        "displayName": "磚紅",
+        "canonical": "#8E2C1A",
+        "tonalRamp": [
+          "oklch(15% 0.0381 32.6)",
+          "oklch(26% 0.0761 32.6)",
+          "oklch(38% 0.1155 32.6)",
+          "oklch(49% 0.1359 32.6)",
+          "oklch(61% 0.1223 32.6)",
+          "oklch(72% 0.0911 32.6)",
+          "oklch(84% 0.0530 32.6)",
+          "oklch(95% 0.0163 32.6)"
+        ]
+      },
+      "warning-soft": {
+        "role": "secondary",
+        "displayName": "警示底色",
+        "canonical": "#F9ECEA",
+        "tonalRamp": [
+          "oklch(15% 0.0040 28.0)",
+          "oklch(26% 0.0081 28.0)",
+          "oklch(38% 0.0122 28.0)",
+          "oklch(49% 0.0144 28.0)",
+          "oklch(61% 0.0130 28.0)",
+          "oklch(72% 0.0096 28.0)",
+          "oklch(84% 0.0056 28.0)",
+          "oklch(95% 0.0017 28.0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "詞形",
+        "purpose": "並排顯示兩語的當前詞形。"
+      },
+      "display-mobile": {
+        "displayName": "窄版詞形",
+        "purpose": "窄螢幕保留兩欄詞形。"
+      },
+      "gloss": {
+        "displayName": "簡義",
+        "purpose": "標明同欄詞頭的意思。"
+      },
+      "headline": {
+        "displayName": "頁標",
+        "purpose": "標出索引頁主題。"
+      },
+      "title": {
+        "displayName": "表題",
+        "purpose": "辨認變化表的語言。"
+      },
+      "query": {
+        "displayName": "查詢",
+        "purpose": "輸入多調希臘文、梵語與祖根。"
+      },
+      "form": {
+        "displayName": "變化表",
+        "purpose": "排列每格的主要詞形。"
+      },
+      "source": {
+        "displayName": "原典",
+        "purpose": "閱讀辭典原文。"
+      },
+      "body": {
+        "displayName": "正文",
+        "purpose": "設定一般介面文字。"
+      },
+      "label": {
+        "displayName": "註解",
+        "purpose": "標記出處和說明。"
+      },
+      "mono": {
+        "displayName": "等寬字",
+        "purpose": "對齊資料識別碼。"
+      },
+      "primary": {
+        "displayName": "主要按鈕",
+        "purpose": "提交查詢。"
+      },
+      "linkword": {
+        "displayName": "詞形連結",
+        "purpose": "前往另一個詞頭或詞根。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "preferences",
+        "value": "0 5px 26px #19395829",
+        "purpose": "設定面板"
+      },
+      {
+        "name": "preview",
+        "value": "0 6px 22px #16364d24",
+        "purpose": "打字預覽"
+      },
+      {
+        "name": "contents",
+        "value": "0 8px 26px #122d492b",
+        "purpose": "窄版目錄"
+      },
+      {
+        "name": "dialog",
+        "value": "0 24px 60px rgba(23, 22, 20, 0.18)",
+        "purpose": "對話框"
+      }
+    ],
+    "motion": [
+      {
+        "name": "primary",
+        "value": "background 0.12s ease",
+        "purpose": "主要按鈕滑過效果"
+      },
+      {
+        "name": "busy",
+        "value": "opacity 0.14s ease",
+        "purpose": "查詢中降低正文不透明度"
+      },
+      {
+        "name": "locate",
+        "value": "240ms cubic-bezier(.18,.82,.26,1)",
+        "purpose": "僅在允許動態效果時提示已選與直接對應格的位置"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "1140px"
+      },
+      {
+        "name": "outline",
+        "value": "1020px"
+      },
+      {
+        "name": "contents",
+        "value": "1010px"
+      },
+      {
+        "name": "shelf",
+        "value": "950px"
+      },
+      {
+        "name": "stacked",
+        "value": "860px"
+      },
+      {
+        "name": "source",
+        "value": "840px"
+      },
+      {
+        "name": "mobile",
+        "value": "700px"
+      },
+      {
+        "name": "parts",
+        "value": "640px"
+      },
+      {
+        "name": "narrow",
+        "value": "420px"
+      },
+      {
+        "name": "smallest",
+        "value": "360px"
+      }
+    ],
+    "focus": [
+      {
+        "name": "control",
+        "value": "2px solid var(--accent)",
+        "offset": "3px"
+      },
+      {
+        "name": "finder",
+        "value": "3px solid #9ac5f1",
+        "offset": "2px"
+      },
+      {
+        "name": "finder-mobile",
+        "value": "2px solid var(--accent)",
+        "offset": "-5px"
+      },
+      {
+        "name": "matrix",
+        "value": "3px solid #0b385e",
+        "offset": "-4px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "全書分頁",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "目前頁面以藍字和底線標明。",
+      "html": "<nav class=\"ds-nav\" aria-label=\"全書分頁\"><a class=\"ds-item\" href=\"#read\" aria-current=\"page\">詞形對讀</a><a class=\"ds-item\" href=\"#dictionary\">辭典</a><a class=\"ds-item\" href=\"#verbs\">動詞索引</a><a class=\"ds-item\" href=\"#terms\">術語</a><a class=\"ds-item\" href=\"#classes\">構詞索引</a><a class=\"ds-item\" href=\"#roots\">PIE 詞族</a><a class=\"ds-item\" href=\"#evidence\">資料與覆蓋</a></nav>",
+      "css": ".ds-nav{display:flex;flex-wrap:wrap;gap:0 clamp(14px,1.7vw,29px);background:var(--paper,#fff)}.ds-item{display:flex;align-items:center;min-height:46px;font:15px/1.68 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);text-decoration:none;color:var(--ink,#162534);border-bottom:3px solid transparent;padding-top:4px;white-space:nowrap}.ds-item[aria-current],.ds-item:hover,.ds-item:active{color:var(--accent,#1d5da0);border-color:currentColor}.ds-item[aria-current]{font-weight:600}.ds-item:focus-visible{outline:2px solid var(--accent,#1d5da0);outline-offset:3px}"
+    },
+    {
+      "name": "查詢列",
+      "kind": "input",
+      "refersTo": "finder",
+      "description": "輸入原文，使用右端按鈕提交。",
+      "html": "<div class=\"ds-finder\" role=\"search\"><input type=\"search\" class=\"ds-query\" aria-label=\"查詢詞形\" value=\"δίδομεν\"><button type=\"button\" class=\"ds-search\" aria-label=\"查詢\"><svg viewBox=\"0 0 24 24\" width=\"25\" height=\"25\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.8\"/><path d=\"m15.5 15.5 5 5\"/></svg>查詢</button></div>",
+      "css": ".ds-finder{display:flex;align-items:center;box-sizing:border-box;background:var(--paper,#fff);height:62px;border:2px solid var(--accent,#1d5da0);border-radius:7px}.ds-finder:focus-within{outline:3px solid #9ac5f1;outline-offset:2px}.ds-query{font:30px/1.3 var(--ser,Gentium, Nagari, \"Songti TC\", \"Noto Serif TC\", \"PMingLiU\", Georgia, serif);color:var(--ink,#162534);caret-color:var(--accent,#1d5da0);background:transparent;border:none;min-width:0;flex:1;padding:0 20px}.ds-query:focus-visible{outline:0}.ds-search{box-sizing:border-box;cursor:pointer;border:1px solid var(--accent,#1d5da0);border-radius:3px;font:500 14.5px/1.45 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);background:var(--accent,#1d5da0);color:var(--paper,#fff);display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:.04em;padding:7px 32px;height:calc(100% + 2px);margin-right:-1px;white-space:nowrap;border-radius:0 5px 5px 0}.ds-search:hover,.ds-search:active{background:var(--accent-deep,#103e70);border-color:var(--accent-deep,#103e70);color:var(--paper,#fff)}.ds-search:focus-visible{outline:2px solid var(--accent,#1d5da0);outline-offset:3px}.ds-search:disabled{cursor:default;opacity:.4}"
+    },
+    {
+      "name": "主要按鈕",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "提交換詞查詢。",
+      "html": "<button type=\"button\" class=\"ds-primary\">查詢</button>",
+      "css": ".ds-primary{box-sizing:border-box;cursor:pointer;border:1px solid var(--accent,#1d5da0);border-radius:3px;font:500 14.5px/1.45 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);background:var(--accent,#1d5da0);color:var(--paper,#fff);letter-spacing:.04em;transition:background .12s ease;padding:7px 18px}.ds-primary:hover,.ds-primary:active{background:var(--accent-deep,#103e70);border-color:var(--accent-deep,#103e70);color:var(--paper,#fff)}.ds-primary:focus-visible{outline:2px solid var(--accent,#1d5da0);outline-offset:3px}.ds-primary:disabled{cursor:default;opacity:.4}"
+    },
+    {
+      "name": "次要按鈕",
+      "kind": "button",
+      "refersTo": "button-mini",
+      "description": "在窄螢幕由配對提示前往另一語的全表。",
+      "html": "<button type=\"button\" class=\"ds-mini\">看梵語全表</button>",
+      "css": ".ds-mini{box-sizing:border-box;cursor:pointer;border:1px solid var(--accent,#1d5da0);border-radius:3px;font:500 14.5px/1.45 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);background:var(--accent,#1d5da0);color:var(--paper,#fff);color:var(--ink-2,#354c64);background:transparent;font:13.5px/1.45 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);padding:4px 10px;border-color:var(--hair,#dce6f0)}.ds-mini:hover,.ds-mini:active{background:var(--wash,#f1f6fb);border-color:var(--rule,#c8d7e6);color:var(--accent-deep,#103e70)}.ds-mini[aria-pressed=true]{background:var(--accent-soft,#e8f3ff);border-color:var(--accent-mid,#7295b8);color:var(--accent-deep,#103e70);font-weight:600}.ds-mini:focus-visible{outline:2px solid var(--accent,#1d5da0);outline-offset:3px}"
+    },
+    {
+      "name": "同形異解",
+      "kind": "chip",
+      "refersTo": "button-reading",
+      "description": "讓讀者在同一詞形的不同分析之間切換。",
+      "html": "<div class=\"ds-readings\" role=\"group\" aria-label=\"ἔλαβον 的讀法\"><span>同形異解</span><button type=\"button\" aria-pressed=\"true\" class=\"ds-option\">1 單（我）</button><button type=\"button\" aria-pressed=\"false\" class=\"ds-option\">3 複（他們）</button></div>",
+      "css": ".ds-readings{font:15px/1.68 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);color:var(--ink,#162534);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ds-option{box-sizing:border-box;cursor:pointer;border:1px solid var(--accent,#1d5da0);border-radius:3px;font:500 14.5px/1.45 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);background:var(--accent,#1d5da0);color:var(--paper,#fff);font:inherit;line-height:1.45;background:var(--paper,#fff);color:var(--accent,#1d5da0);border-color:var(--accent-mid,#7295b8);min-height:40px;padding:6px 14px}.ds-option:hover,.ds-option:active{color:var(--accent-deep,#103e70);border-color:var(--accent,#1d5da0)}.ds-option[aria-pressed=true]{color:var(--paper,#fff);background:var(--accent,#1d5da0);border-color:var(--accent,#1d5da0)}.ds-option:focus-visible{outline:2px solid var(--accent,#1d5da0);outline-offset:3px}"
+    },
+    {
+      "name": "返回所選格",
+      "kind": "button",
+      "refersTo": "button-return",
+      "description": "從原典閱讀區回到變化表的所選格。",
+      "html": "<button type=\"button\" class=\"ds-return\">返回所選格 · δίδομεν</button>",
+      "css": ".ds-return{box-sizing:border-box;cursor:pointer;border:1px solid var(--accent,#1d5da0);border-radius:3px;font:500 14.5px/1.45 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);background:var(--accent,#1d5da0);color:var(--paper,#fff);padding:6px 13px;font-size:13.5px;min-height:40px}.ds-return:hover,.ds-return:active{background:var(--accent-deep,#103e70);border-color:var(--accent-deep,#103e70);color:var(--paper,#fff)}.ds-return:focus-visible{outline:2px solid var(--accent,#1d5da0);outline-offset:3px}.ds-return:disabled{cursor:default;opacity:.4}"
+    },
+    {
+      "name": "詞形連結",
+      "kind": "button",
+      "refersTo": "linkword",
+      "description": "從構詞說明前往詞族。",
+      "html": "<button type=\"button\" class=\"ds-word\">祖根 *deh₃-</button>",
+      "css": ".ds-word{font:19.5px/1.4 var(--ser,Gentium, Nagari, \"Songti TC\", \"Noto Serif TC\", \"PMingLiU\", Georgia, serif);color:var(--accent,#1d5da0);cursor:pointer;border:0;background:transparent;padding:1px 0;border-bottom:1px solid rgba(27,77,107,.32);border-radius:0}.ds-word:hover,.ds-word:active{color:var(--accent-deep,#103e70);border-color:var(--accent-deep,#103e70)}.ds-word:focus-visible{outline:2px solid var(--accent,#1d5da0);outline-offset:3px}"
+    },
+    {
+      "name": "雙欄詞條",
+      "kind": "custom",
+      "refersTo": "paired-word",
+      "description": "兩欄各有詞形、簡義、分析和辭典入口。",
+      "html": "<div class=\"ds-pair\"><section class=\"ds-entry\" aria-label=\"古希臘語\"><div class=\"ds-line\"><span class=\"ds-form\" lang=\"grc\">δίδομεν</span><span class=\"ds-gloss\">給、給予、交付</span></div><div class=\"ds-parse\">第 1 人稱 複數 · 現在 直說 主動</div>古希臘語　<button type=\"button\" class=\"ds-lookup\">查 LSJ</button></section><section class=\"ds-entry\" aria-label=\"梵語\"><div class=\"ds-line\"><span class=\"ds-form\" lang=\"sa-Latn\">dadmaḥ</span><span class=\"ds-gloss\">給、交付</span></div><div class=\"ds-parse\">第 1 人稱 複數 · 現在 直說 主動</div>梵語　<button type=\"button\" class=\"ds-lookup\">查 DCS</button></section></div>",
+      "css": ".ds-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--spread,38px);padding:20px 0 16px;background:var(--paper,#fff);color:var(--dim,#50677d);font:15px/1.68 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif)}.ds-entry{min-width:0;overflow-wrap:anywhere;position:relative}.ds-entry+.ds-entry:before{position:absolute;content:\"\";top:12px;bottom:8px;width:1px;left:calc(-.5 * var(--spread,38px));background:var(--rule,#c8d7e6)}.ds-line{display:flex;align-items:baseline;gap:2px 24px;flex-wrap:wrap;color:var(--ink,#162534)}.ds-form{font:400 clamp(48px,4.8vw,68px)/1.18 var(--ser,Gentium, Nagari, \"Songti TC\", \"Noto Serif TC\", \"PMingLiU\", Georgia, serif)}.ds-gloss{font:500 clamp(20px,1.65vw,25px)/1.45 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif)}.ds-parse{font-size:18px;color:var(--ink,#162534);margin:5px 0 4px}.ds-lookup{font:inherit;line-height:1.5;cursor:pointer;color:var(--accent,#1d5da0);border:0;background:none;padding:1px 0}.ds-lookup:hover,.ds-lookup:active{text-decoration:underline;text-underline-offset:4px}.ds-lookup:focus-visible{outline:2px solid var(--accent,#1d5da0);outline-offset:3px}@media(max-width:700px){.ds-pair{gap:20px}.ds-entry+.ds-entry:before{left:-10px}.ds-form{font-size:clamp(29px,8.8vw,46px);line-height:1.26}.ds-gloss{font-size:17px}.ds-parse{font-size:14px;line-height:1.5}}"
+    },
+    {
+      "name": "範式選單",
+      "kind": "input",
+      "refersTo": "matrix-tools",
+      "description": "來源與範式在窄螢幕各占一行。",
+      "html": "<div class=\"ds-tools\"><select class=\"ds-select\" aria-label=\"來源\"><option>Attic 範式選編 · Attic</option></select><select class=\"ds-select\" aria-label=\"範式\"><option>現在 直說 主動 · 8 格</option></select></div>",
+      "css": ".ds-tools{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px;margin:9px 0 12px}.ds-select{width:100%;cursor:pointer;background:var(--paper,#fff);border-radius:3px;border:1px solid var(--rule,#c8d7e6);font:14px/1.45 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);min-height:38px;padding:4px 7px;color:var(--ink-2,#354c64)}.ds-select:hover,.ds-select:active{cursor:pointer}.ds-select:focus-visible{outline:2px solid var(--accent,#1d5da0);outline-offset:3px}@media(max-width:700px){.ds-tools{grid-template-columns:minmax(0,1fr);gap:5px;margin:5px 0 10px}.ds-select{min-height:40px;padding-inline:9px}}"
+    },
+    {
+      "name": "變化表",
+      "kind": "custom",
+      "refersTo": "matrix",
+      "description": "以第一人稱示範已選格和無獨立形的格位。",
+      "html": "<table class=\"ds-matrix\"><thead><tr><th>人稱</th><th>單數</th><th>雙數</th><th>複數</th></tr></thead><tbody><tr><th scope=\"row\">第 1 人稱</th><td><button class=\"ds-cell\" type=\"button\" lang=\"grc\" aria-pressed=\"false\">δίδωμι</button></td><td class=\"ds-missing\">無獨立形</td><td class=\"ds-picked\"><button class=\"ds-cell\" type=\"button\" lang=\"grc\" aria-pressed=\"true\">δίδομεν</button></td></tr></tbody></table>",
+      "css": ".ds-matrix{width:100%;border-collapse:collapse;table-layout:fixed;border-top:2px solid var(--accent,#1d5da0);color:var(--ink,#162534);background:var(--paper,#fff);font:15px/1.68 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);text-align:center}.ds-matrix th,.ds-matrix td{padding:0;border-bottom:1px solid var(--rule,#c8d7e6);overflow-wrap:anywhere}.ds-matrix th{padding:10px 2px;font:500 15px/1.3 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);color:#395166}.ds-matrix thead th{background:var(--wash,#f1f6fb)}.ds-matrix th:first-child{width:20%;text-align:left;padding-left:12px}.ds-cell{background:none;cursor:pointer;border:none;color:inherit;font:25px/1.35 var(--ser,Gentium, Nagari, \"Songti TC\", \"Noto Serif TC\", \"PMingLiU\", Georgia, serif);min-height:58px;width:100%;border-radius:0;padding:9px 4px;overflow-wrap:anywhere}.ds-cell:hover,.ds-cell:active{background:var(--wash,#f1f6fb)}.ds-cell:focus-visible{outline:3px solid #0b385e;outline-offset:-4px}.ds-missing{font:13px/1.3 var(--body,-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif);color:var(--dim,#50677d)}.ds-picked{color:#134d8c;outline:2px solid var(--accent,#1d5da0);outline-offset:-2px;background:#d9ebff}.ds-picked .ds-cell{font-weight:700;background:none}.ds-picked:hover{background:var(--accent-soft,#e8f3ff)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "雙欄對讀辭典",
+    "overview": "讀者打開一個詞條，先看到兩個大字詞形和各自的簡義。以 δίδομεν 與 dadmaḥ 為例，左欄寫「給、給予、交付」，右欄寫「給、交付」。兩欄各有自己的語法分析、詞頭和查證入口。\n\n兩欄共用一條中線。視線往下移，先遇到說明兩語關係的橫列，再進入各自的變化表。白底、細線和靠近詞形的藍色連結，讓讀者能沿同一欄查原典，也能橫向比讀同一格。",
+    "keyCharacteristics": [
+      "詞形領讀，每一語都有自己的簡義。",
+      "雙欄共用基準線，變化表各自保留原有的格位。",
+      "以字重、框線和文字圖例區分選取與對應。"
+    ],
+    "rules": [
+      {
+        "name": "The Shared Ink Rule.",
+        "body": "兩語沿用同一套墨色與連結藍。用語言名稱和詞形辨認欄位，用框線與字重辨認格位狀態。",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do 在兩欄各自顯示簡義和出處，並以 δίδομεν 和 dadmaḥ 核對兩欄的文字。",
+      "Do 讓已選格用粗體及 2px 藍色實線，直接對應格保留常規字重，功能對應格加上文字和 2px 赭色虛線。",
+      "Do 在 700px 以下仍並排顯示兩語的詞形與簡義，讓兩份完整變化表上下排列。"
+    ],
+    "donts": [
+      "Don't 把鄰欄或祖根的釋義填入缺少簡義的欄位。",
+      "Don't 將「無獨立形」和「資料未收」合併為同一種空格。",
+      "Don't 用選格底色取代鍵盤焦點的 3px 深藍框。"
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "81b52420e65a143a44b8d3f916b42a595f993cac48339685827c360b64f5f854"
+  }
+}

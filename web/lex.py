@@ -101,11 +101,19 @@ def finish():
    body=body[:body.index('async function api(')]+(repo/'web/client.js').read_text()+'\n'+body[body.index('function src('):]
   if file.name=='index.html':
    import re
-   mark=re.search(r'<svg.*?</svg>',body).group().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('currentColor','#995237')
+   mark=re.search(r'<svg.*?</svg>',body).group().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('currentColor','#1d5da0')
    (out/'mark.svg').write_text(mark)
    body=body.replace('<title>','<link rel="icon" href="/mark.svg" type="image/svg+xml">\n<title>')
    body=body.replace('非商業版</option>', '非商業版 · 22 層</option>').replace('公開候選版</option>', '基礎版 · 19 層</option>').replace('INDO-EUROPEAN　·　古希臘語・梵語比較形態學資料室','INDO-EUROPEAN　·　<a href="/licences/NOTICE.md">資料署名</a>　·　<a href="https://github.com/Tarawrrs/INDO-EUROPEAN">原始碼與下載</a>')
   (out/file.name).write_text(body)
+ # Keep cached scripts and styles in sync with the page across UI releases.
+ import hashlib
+ def version(match):
+  asset=match[2]
+  digest=hashlib.sha256((out/asset).read_bytes()).hexdigest()[:12]
+  return match[1]+asset+'?v='+digest+'"'
+ page=out/'index.html'
+ page.write_text(re.sub(r'((?:href|src)=")([a-z]+\.(?:css|js))"',version,page.read_text()))
  shutil.copyfile(repo/'web/engine.js',out/'engine.js')
  shutil.copyfile(repo/'web/_headers',out/'_headers')
  files=[f for f in out.rglob('*') if f.is_file()]

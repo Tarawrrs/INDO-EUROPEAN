@@ -1,5 +1,15 @@
 // Traditional Chinese interface strings and their English equivalents.
 const IE_EN = {
+ "輸入詞形可還原詞頭。查 give 等英文詞時，請選「英文釋義」或「全文」。": "Enter an inflection to find its headword. For English words like give, select Gloss or Full text.",
+ "現在詞幹的鼻音中綴": "Nasal infix in the present stem",
+ "目錄": "Menu",
+ "對照說明與依據": "Notes and evidence",
+ "尚無範式": "No paradigm available",
+ "未收對應格": "No matching form recorded",
+ "讀法與出處": "Reading and sources",
+ "與出處": "and sources",
+ "回到原始印歐語": "Back to PIE",
+
  "古希臘語・梵語比較形態學": "Greek & Sanskrit Morphology",
  "跳至主文": "Skip to content",
  "全書分頁": "Sections",
@@ -431,7 +441,7 @@ const IE_EN = {
  "記錄排列": "record order",
  "公開候選版未收": "The base edition omits",
  "本機全文，請另查": "full text. See",
- "辭典閱覽室": "Dictionary room",
+ "辭典閱覽室": "Dictionaries",
  "以詞形還原詞頭，或在": "Find a lemma from a form or search",
  "原書中按詞頭、全文、英文釋義與書證檢索": "by headword, text, English gloss or citation",
  "正在查詢本機辭典": "Searching local dictionaries",

@@ -25,3 +25,48 @@ for(const match of read('index.html').matchAll(/>([^<>]+)<|(?:aria-label|placeho
 for(const s of ['看梵語全表 ↓','↑ 回到古希臘語','目前查詢屬第 3 類動詞','同拼 13 筆分列記錄（獨立詞條）','跳至第 3 類 L 91212','動詞索引','第 3 人稱 單數','資料與覆蓋','第 1 類'])check(s);
 assert.deepEqual(leftovers,[]);
 console.log('Interface OK:',termRows.length,'terms,',Object.keys(grNotes).length,'Greek notes,',Object.keys(abbrDict).length,'abbreviations and common labels');
+
+// Exercise the same display functions as the browser without starting the
+// data worker. Small fixtures keep root identity and cell selection explicit.
+ctx.location.protocol='file:';
+ctx.URLSearchParams=URLSearchParams;
+ctx.history={};
+ctx.window={addEventListener(){}};
+ctx.Worker=class{};
+const controls={'#script':{value:'roman'},'#length':{checked:false}};
+ctx.document.querySelector=s=>controls[s]||{addEventListener(){}};
+ctx.document.addEventListener=()=>{};
+const render=code=>vm.runInContext(code,ctx);
+render(read('ui.js'));
+render(`
+ info={private:true,sources:{}};
+ const verb=(cells,src,code)=>({type:'verb',ten:'aor',mood:'ind',voice:'act',cells,src,code,rate:1});
+ const greek={l:'gr',h:'λαμβάνω',d:[],dcc:[1,'拿、獲得','take'],i:0,groups:[verb({
+   '1-sg':[['wg','ἔλαβον']],'3-pl':[['wg','ἔλαβον']]
+ },'wg','')]};
+ const sanskrit={l:'sa',h:'chid',d:[],i:0,groups:[verb({
+   '1-sg':[['vy','acchidam']],'3-pl':[['vy','acchidan']]
+ },'vy','07.0003')]};
+ panels=[greek,sanskrit]; picked='1-sg'; typed='ἔλαβον';
+`);
+const first=render('parseZoneHTML()');
+assert.match(first,/拿、獲得/);
+assert.match(first,/切斷/);
+assert.match(first,/acchidam/);
+assert.match(first,/data-sheet="lsj"/);
+assert.match(first,/data-side="1" data-sheet="mw"/);
+assert.equal(first.match(/data-quickcell=/g).length,2);
+const second=render("picked='3-pl'; parseZoneHTML()");
+assert.match(second,/acchidan/);
+assert.doesNotMatch(second,/acchidam/);
+assert.match(second,/data-quickcell="3-pl"[^>]*aria-pressed="true"/);
+assert.doesNotMatch(render('info.private=false;parseZoneHTML()'),/data-sheet="mw"/);
+assert.match(render('parseZoneHTML()'),/data-sheet="dc"/);
+assert.match(render("delete sanskrit.groups[0].cells['3-pl']; parseZoneHTML()"),/未收對應格/);
+assert.equal(render("script('sa','dadāti','ददाति')"),'dadāti');
+controls['#script'].value='both';
+assert.match(render("script('sa','dadāti','ददाति')"),/dadāti<\/span><span class="dev".*ददाति/);
+controls['#script'].value='dev';
+assert.equal(render("script('sa','dadāti','')"),'dadāti');
+assert.doesNotMatch(render("script('sa','dadāti','ददाति')"),/dadāti/);
+console.log('Pair OK: independent glosses, alternative readings, gaps, editions and scripts');

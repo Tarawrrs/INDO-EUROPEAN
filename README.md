@@ -4,9 +4,13 @@
 
 ## [線上查詞 · NC22](https://indo-european.ex-libris.workers.dev/)
 
-[繁體中文](https://indo-european.ex-libris.workers.dev/?ui=zh) · [English](https://indo-european.ex-libris.workers.dev/?ui=en)　頁首切換語言會保留查詢和選取的格位，並在此瀏覽器記住選擇。原典保留原文。手機可左右滑動頁首原有導覽列。
+[繁體中文](https://indo-european.ex-libris.workers.dev/?ui=zh) · [English](https://indo-european.ex-libris.workers.dev/?ui=en)　頁首切換語言會保留查詢和選取的格位，並在此瀏覽器記住選擇。原典保留原文。手機從右上角目錄切換七個分頁。「設定」可切換資料版本、梵語字體顯示及希臘語長短音。
 
 開啟即用，預設為 22 層非商業版。可以從 [ἔλαβον](https://indo-european.ex-libris.workers.dev/#study?q=ἔλαβον)、[ददाति](https://indo-european.ex-libris.workers.dev/#study?q=ददाति)、[MW 的 dā](https://indo-european.ex-libris.workers.dev/#dictionary?book=mw&h=dā) 或 [資料與覆蓋](https://indo-european.ex-libris.workers.dev/#evidence) 開始。
+
+**對讀兩個詞形**　查 [δίδομεν](https://indo-european.ex-libris.workers.dev/?ui=zh#study?q=δίδομεν) 時，兩欄各列所選詞形、簡義和文法分析。點詞頭跳到該語表格，方向鍵移動焦點，Enter 選格。點 LSJ、MW 或 DCS 可展開原典，「返回所選格」保留對讀位置。
+
+**辨別同形詞**　查 [ἔλαβον](https://indo-european.ex-libris.workers.dev/?ui=zh#study?q=ἔλαβον) 可切換第一人稱單數和第三人稱複數。旁列的 √chid 用來比較兩語現在詞幹的鼻音中綴，兩詞的意思分別是「拿、獲得」和「切斷」。展開主要詞形或 Pāṇini 術語可讀各自的語法與來源。
 
 **直接用英文鍵盤查兩語**，保留「詞形／詞頭」與「自動辨識」即可。輸入時先看按鍵預覽，送出後看有資料支持的詞頭和詞形。點「打字提示」可以看鍵位對照、大小寫差異和可直接試查的例詞。
 
@@ -21,7 +25,7 @@
 
 ## 下載 v1.0.0
 
-選一個版本，解壓後即可在電腦上查詢。兩個版本都採用同一套介面。**個人非商業學習建議選 NC22**，可查 Monier-Williams 原文。無須同時下載兩包。
+選一個版本，解壓後即可在電腦上查詢。v1.0.0 下載包保留發行當時的介面，以上新版對讀與鍵位功能已提供於線上版及目前的原始碼。**個人非商業學習建議選 NC22**，可查 Monier-Williams 原文。無須同時下載兩包。
 
 | 版本 | 收錄內容 | 解壓後空間 |
 | --- | --- | --- |
