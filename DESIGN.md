@@ -35,7 +35,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.26
   gloss:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif"
+    fontFamily: "Philology, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, system-ui, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif"
     fontSize: "clamp(20px, 1.65vw, 25px)"
     fontWeight: 500
     lineHeight: 1.45
@@ -45,7 +45,7 @@ typography:
     fontWeight: 700
     lineHeight: 1.3
   title:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif"
+    fontFamily: "Philology, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, system-ui, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif"
     fontSize: "21px"
     fontWeight: 600
     lineHeight: 1.3
@@ -65,12 +65,12 @@ typography:
     fontWeight: 400
     lineHeight: 1.82
   body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif"
+    fontFamily: "Philology, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, system-ui, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.68
   label:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif"
+    fontFamily: "Philology, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, system-ui, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif"
     fontSize: "13.5px"
     fontWeight: 400
     lineHeight: 1.6
@@ -80,7 +80,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.6
   primary:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif"
+    fontFamily: "Philology, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Nagari, system-ui, \"PingFang TC\", \"Noto Sans TC\", \"Microsoft JhengHei\", sans-serif"
     fontSize: "14.5px"
     fontWeight: 500
     lineHeight: 1.45
@@ -229,7 +229,7 @@ components:
 
 ## Typography
 
-Gentium 排多調希臘文和 IAST，天城文優先使用 Nagari。中文襯線字依序回退至 Songti TC、Noto Serif TC、PMingLiU。介面採系統無襯線字，中文可用 PingFang TC、Noto Sans TC 或 Microsoft JhengHei。識別碼使用 ui-monospace、SF Mono、Menlo。
+詞頭與變化表以 Gentium 排多調希臘文和 IAST。簡義和標籤中的 IAST（如 preraṇe、Pāṇini）整詞沿用介面字體，包含附加符號。Philology 是 Gentium 的別名，只在介面提供希臘字母與上下標。Nagari 限用於天城文及相關符號。中文襯線字依序回退至 Songti TC、Noto Serif TC、PMingLiU。介面採系統無襯線字，中文可用 PingFang TC、Noto Sans TC 或 Microsoft JhengHei。識別碼使用 ui-monospace、SF Mono、Menlo。
 
 ### Hierarchy
 

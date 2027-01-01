@@ -24,6 +24,19 @@ for(const map of [grNotes,abbrDict,sideGloss,C])for(const value of Object.values
 for(const match of read('index.html').matchAll(/>([^<>]+)<|(?:aria-label|placeholder|title)="([^"]+)"/gu))check(match[1]||match[2]);
 for(const s of ['看梵語全表 ↓','↑ 回到古希臘語','目前查詢屬第 3 類動詞','同拼 13 筆分列記錄（獨立詞條）','跳至第 3 類 L 91212','動詞索引','第 3 人稱 單數','資料與覆蓋','第 1 類'])check(s);
 assert.deepEqual(leftovers,[]);
+// Neither a precomposed IAST letter nor its decomposed marks should switch
+// a UI word into the Greek or Devanagari face.
+const iast='preraṇe Pāṇini kṣipyati āīūṛṝḷḹṃṁḥṅñṭḍṇśṣ';
+const css=read('ui.css');
+for(const face of ['Philology','Nagari']){
+ const block=css.match(new RegExp('@font-face\\s*\\{[^}]*font-family:\\s*'+face+';[^}]*\\}'))?.[0];
+ const ranges=block?.match(/unicode-range:\s*([^;]+)/)?.[1];
+ assert.ok(ranges,face+' needs script-specific ranges');
+ const spans=Array.from(ranges.matchAll(/U\+([\dA-F]+)(?:-([\dA-F]+))?/gi),([,a,b=a])=>[parseInt(a,16),parseInt(b,16)]);
+ const covers=c=>spans.some(([a,b])=>a<=c.codePointAt(0)&&c.codePointAt(0)<=b);
+ for(const c of new Set(iast+iast.toUpperCase()+iast.normalize('NFD')))assert.ok(!covers(c),face+' overrides '+c);
+ for(const c of face==='Philology'?'ἔλαβονεἶμι₁':'क्षिपति')assert.ok(covers(c),face+' misses '+c);
+}
 console.log('Interface OK:',termRows.length,'terms,',Object.keys(grNotes).length,'Greek notes,',Object.keys(abbrDict).length,'abbreviations and common labels');
 
 // Exercise the same display functions as the browser without starting the

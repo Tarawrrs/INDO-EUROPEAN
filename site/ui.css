@@ -6,16 +6,18 @@
 @font-face {
   font-family: Nagari;
   src: url(devanagari.ttf);
+  /* This font includes a partial Latin alphabet. Keep it out of IAST. */
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF, U+11B00-11B5F;
   font-display: swap;
 }
 
-/* Polytonic letters, vowel length, stacked marks and PIE subscripts in
-   otherwise system-sans text. Use one face for whole lexical fields. */
+/* Only Greek and PIE indices use Gentium in UI text. In words such as
+   Pāṇini, Latin letters and their combining marks share the UI face. */
 @font-face {
   font-family: Philology;
   src: url(gentium.ttf);
   font-display: swap;
-  unicode-range: U+0100-024F, U+0250-036F, U+0370-03FF, U+1E00-1FFF, U+2070-209F;
+  unicode-range: U+0370-03FF, U+1F00-1FFF, U+2070-209F;
 }
 
 :root {
@@ -41,7 +43,7 @@
   --pie-ink:#423b70;
   --main:var(--accent);
   --ser: Gentium, Nagari, "Songti TC", "Noto Serif TC", "PMingLiU", Georgia, serif;
-  --body: Philology, -apple-system, BlinkMacSystemFont, "Segoe UI", Nagari, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --body: Philology, -apple-system, BlinkMacSystemFont, "Segoe UI", Nagari, system-ui, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   color: var(--ink);
